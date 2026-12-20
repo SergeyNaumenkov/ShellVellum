@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "nextExecution": 1,
+  "active": 1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Analyze a build log\nRun the first command block. Run next is enabled on the first two blocks, so Termnote will parse the log, summarize the build, and list the errors in order.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$events = @(\n    'Stage,Level,Message'\n    'Restore,INFO,Dependencies restored'\n    'Compile,WARN,Unused import'\n    'Compile,INFO,Build completed'\n    'Test,ERROR,Expected 200 but received 404'\n    'Test,WARN,Skipped one integration test'\n    'Package,ERROR,Missing release artifact'\n) | ConvertFrom-Csv\n$events | Format-Table -AutoSize",
+      "collapsed": false,
+      "runNext": true,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Count events by severity\nExpect two events at each level. ERROR is a value in the sample data, so it does not stop the command chain.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$events | Group-Object Level | Sort-Object Name | Select-Object Name, Count",
+      "collapsed": false,
+      "runNext": true,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Investigate a single level\nChange ERROR to WARN and rerun just this block. You should see the unused import and the skipped test.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$level = 'ERROR'\n$events | Where-Object { $_.Level -eq $level } | Select-Object Stage, Message | Format-Table -AutoSize",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    }
+  ]
+}

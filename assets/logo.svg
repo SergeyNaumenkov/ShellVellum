@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <title>Termnote</title>
+  <defs>
+    <linearGradient id="cover" x2="0.8" y2="1">
+      <stop stop-color="#a1f9ce"/>
+      <stop offset="1" stop-color="#40d5b9"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="5" width="114" height="118" rx="23" fill="#126c68"/>
+  <rect x="13" y="86" width="103" height="30" rx="12" fill="#d2fff1"/>
+  <path fill="url(#cover)" d="M7 28A23 23 0 0 1 30 5h69a22 22 0 0 1 22 22v63a14 14 0 0 1-14 14H24Q14 104 9 110Q7 106 7 100Z"/>
+  <path fill="#12323a" d="M81 5h20v34L91 32l-10 7Z"/>
+  <path d="m33 37 21 20-21 20m34 0h25" fill="none" stroke="#102631" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+

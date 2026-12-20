@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-app>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termnote</title>
+<style>/* styles */</style>
+<body class="home">
+<template id="brand"><!-- logo --></template>
+<dialog id="modal" aria-labelledby="modalTitle" aria-describedby="message">
+   <h2 id="modalTitle"></h2><p id="message"></p>
+   <form method="dialog">
+      <button value="cancel" id="cancel"><span data-i18n="cancel"></span></button>
+      <button value="ok" id="ok"></button>
+   </form>
+</dialog>
+<div id="welcome">
+   <section>
+      <h1><img class="logo" alt="">Termnote</h1>
+      <button data-icon="plus" data-do="newProject"><span data-i18n="create"></span> <kbd>Ctrl+N</kbd></button>
+      <button data-icon="open" data-do="open"><span data-i18n="openProject"></span> <kbd>Ctrl+O</kbd></button>
+   </section>
+</div>
+<nav id="titlebar"><img class="logo" alt="">
+   <details><summary><span data-i18n="file"></span></summary><div class="menu">
+      <button id="newProject"><span data-i18n="new"></span> <kbd>Ctrl+N</kbd></button>
+      <button data-do="open"><span data-i18n="openFile"></span> <kbd>Ctrl+O</kbd></button>
+      <button data-do="save"><span data-i18n="save"></span> <kbd>Ctrl+S</kbd></button>
+      <button id="saveAs"><span data-i18n="saveAs"></span> <kbd>Ctrl+Shift+S</kbd></button>
+      <button data-do="close"><span data-i18n="close"></span> <kbd>Alt+F4</kbd></button>
+   </div></details>
+   <details class="projectMenu"><summary><span data-i18n="editMenu"></span></summary><div class="menu">
+      <button data-do="code"><span data-i18n="addCode"></span></button>
+      <button data-do="md"><span data-i18n="addMarkdown"></span></button>
+   </div></details>
+   <details class="projectMenu"><summary><span data-i18n="view"></span></summary><div class="menu">
+      <button id="toggleToolbar"><span data-i18n="toolbar"></span></button>
+      <button data-do="maximize"><span data-i18n="maximizeRestore"></span></button>
+   </div></details>
+   <details><summary><span data-i18n="help"></span></summary><div class="menu">
+      <button id="help"><span data-i18n="shortcuts"></span></button>
+   </div></details>
+   <details id="languages">
+      <summary><span data-i18n="language"></span></summary>
+      <div class="menu">
+         <button data-locale="ru" lang="ru">Русский</button>
+         <button data-locale="en" lang="en">English</button>
+      </div>
+   </details>
+   <div id="drag"></div>
+   <button id="minimize" data-title="minimize" data-icon="minimize"></button>
+   <button id="maximize" data-title="maximize" data-icon="maximize"></button>
+   <button id="close" data-title="close" data-icon="close"></button>
+</nav>
+<header><img class="logo" alt=""><strong>Termnote</strong>
+   <span class="path row" data-icon="file"><span id="filename"></span></span>
+   <span hidden id="dirty" data-title="dirty"></span>
+   <span class="spacer"></span>
+   <button id="open" data-title="openHint" data-icon="open"><span data-i18n="open"></span></button>
+   <button id="save" data-title="saveHint" data-icon="save"><span data-i18n="save"></span></button>   <button id="all" data-icon="play"></button>
+</header>
+<div id="workspace"><main>
+   <section id="cells"></section>
+   <div class="row add"><button id="code" data-icon="plus"><span data-i18n="command"></span></button><button id="md"
+         data-icon="plus">Markdown</button></div>
+</main></div>
+<footer><span class="dot"></span><span id="status"></span><span class="spacer"></span><span
+      class="hint">Shift + Enter &nbsp; <span data-i18n="runCell"></span> · </span><span id="count"></span></footer>
+<template id="cell-template">
+  <article>
+    <span class="index"></span>
+    <div class="bar row">
+      <button class="run"></button>
+      <span class="language"></span>
+      <i class="spacer"></i>
+      <span class="time"></span>
+    </div>
+    <div class="source"></div>
+    <div class="insert">
+      <button class="insert-code"><span data-i18n="insertCode"></span></button>
+      <button class="insert-md">+ Markdown</button>
+    </div>
+    <button class="grip" data-title="drag" data-label="drag">⠿</button>
+    <button class="toggle-output" hidden></button>    <div class="preview" hidden></div>
+  </article>
+</template>
+<script type="application/json" id="translations">/* messages */</script>
+<script>/* scripts */</script>
+</body></html>
+
+
+
+

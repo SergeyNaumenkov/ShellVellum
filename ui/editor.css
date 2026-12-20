@@ -1,0 +1,157 @@
+/* The editor grows with its content. The workspace handles scrolling. */
+.source {
+  padding: 0 12px 12px 4px;
+}
+.cm-s-termnote.CodeMirror {
+  height: auto;
+  background: transparent;
+  color: #e6edf7;
+  font:
+    14px/23px Consolas,
+    monospace;
+}
+.cm-s-termnote .CodeMirror-gutters {
+  background: #191d25;
+  border: 0;
+}
+.cm-s-termnote .CodeMirror-linenumber {
+  color: #738296;
+  min-width: 24px;
+  padding-right: 12px;
+}
+.cm-s-termnote .CodeMirror-cursor {
+  border-left: 2px solid var(--accent);
+}
+.cm-s-termnote .CodeMirror-selected {
+  background: #34495c;
+}
+.cm-s-termnote .cm-keyword {
+  color: #c59afa;
+}
+.cm-s-termnote .cm-builtin,
+.cm-s-termnote .cm-def {
+  color: #76ddcd;
+}
+.cm-s-termnote .cm-variable-2,
+.cm-s-termnote .cm-variable {
+  color: #84bef9;
+}
+.cm-s-termnote .cm-string {
+  color: #b6df8e;
+}
+.cm-s-termnote .cm-number,
+.cm-s-termnote .cm-atom {
+  color: #f3bb76;
+}
+.cm-s-termnote .cm-comment {
+  color: #8e9aac;
+  font-style: italic;
+}
+.cm-s-termnote .cm-operator {
+  color: #f497b7;
+}
+.cm-s-termnote .cm-punctuation {
+  color: #b4c3e3;
+}
+
+#cells article {
+  margin: 30px 0;
+}
+.insert {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  top: -31px;
+  left: 0;
+  right: 0;
+  height: 30px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.insert:hover,
+.insert:focus-within {
+  opacity: 1;
+}
+.insert::before,
+.insert::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.insert button,
+.toggle-output {
+  padding: 3px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.insert button:hover,
+.toggle-output:hover {
+  color: var(--accent);
+}
+.grip {
+  position: absolute;
+  top: 10px;
+  right: calc(100% + 28px);
+  font-size: 21px;
+  line-height: 22px;
+  padding: 2px 4px;
+  cursor: grab;
+  color: #788597;
+  touch-action: none;
+  user-select: none;
+}
+.markdown .grip {
+  top: 4px;
+}
+article .index {
+  right: calc(100% + 4px);
+  top: 15px;
+  font-size: 11px;
+  letter-spacing: -1px;
+}
+.dragging {
+  opacity: 0.55;
+}
+.dragging .grip {
+  cursor: grabbing;
+}
+.drop-marker {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1;
+  height: 2px;
+  background: var(--accent);
+}
+.toggle-output {
+  margin: 0 0 6px 6px;
+}
+.output-hidden .output {
+  display: none;
+}
+.bar,
+.bar .row {
+  gap: 5px;
+}
+@media (max-width: 680px) {
+  main {
+    width: calc(100% - 52px);
+    margin-left: 36px;
+  }
+  .grip {
+    right: calc(100% + 2px);
+  }
+  .bar .row {
+    gap: 0;
+  }
+}
+@media (max-width: 560px) {
+  .bar button:not(.run) {
+    padding: 3px;
+  }
+  .bar {
+    padding-right: 6px;
+  }
+}

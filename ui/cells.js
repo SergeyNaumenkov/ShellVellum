@@ -1,0 +1,171 @@
+const list = document.querySelector('#cells')
+let counter = 1
+function refresh() {
+  let n = 0
+  for (const el of list.children) {
+    if (el.classList.contains('code'))
+      el.querySelector('.index').textContent = '[ ' + (el.dataset.execution || ' ') + ' ]'
+    n++
+  }
+  document.querySelector('#count').textContent = t('blocks') + n
+}
+function activate(el) {
+  list.querySelector('.active')?.classList.remove('active')
+  el.classList.add('active')
+}
+function add(markdown, text = '', focus = true, editing = false, before = null) {
+  const el = byId('cell-template').content.firstElementChild.cloneNode(true)
+  el.className = markdown ? 'editing' : 'code'
+  const bar = el.querySelector('.bar'),
+    source = el.querySelector('.source'),
+    preview = el.querySelector('.preview'),
+    run = bar.querySelector('.run')
+  list.insertBefore(el, before)
+  const editor = createEditor(el, markdown, text, execute)
+  el.editor = editor
+  setupBlockTools(el, markdown)
+  if (!markdown) setupOutput(el)
+  bar.querySelector('.language').textContent = markdown ? 'Markdown' : 'PowerShell'
+  const fold = document.createElement('button')
+  fold.className = 'fold'
+  fold.innerHTML = icon('down')
+  el.prepend(fold)
+  const summary = document.createElement('span')
+  summary.className = 'summary'
+  if (markdown) el.append(summary)
+  else bar.querySelector('.language').after(summary)
+  el.setCollapsed = (collapsed) => {
+    el.classList.toggle('collapsed', collapsed)
+    fold.setAttribute('aria-expanded', String(!collapsed))
+    fold.title = collapsed ? t('expand') : t('collapse')
+    if (collapsed) {
+      const first = editor.getValue().trim().split('\n', 1)[0]
+      summary.textContent = markdown
+        ? first.replace(/^#{1,6}\s+/, '') || 'Markdown'
+        : first || 'PowerShell'
+    } else if (preview.hidden) editor.refresh()
+  }
+  el.setCollapsed(false)
+  fold.onclick = () => {
+    el.setCollapsed(!el.classList.contains('collapsed'))
+    updateDirty()
+  }
+  run.innerHTML = icon(markdown ? 'check' : 'play')
+  run.dataset.title = markdown ? 'preview' : 'run'
+  if (!markdown) {
+    const chain = document.createElement('button')
+    chain.className = 'chain'
+    chain.innerHTML = icon('down') + '<span data-i18n="chain"></span>'
+    chain.dataset.label = 'chainLabel'
+    el.setRunNext = (enabled) => {
+      el.runNext = enabled
+      chain.setAttribute('aria-pressed', String(enabled))
+      chain.title = enabled ? t('unchain') : t('chainHint')
+    }
+    el.setRunNext(false)
+    chain.onclick = () => {
+      el.setRunNext(!el.runNext)
+      updateDirty()
+    }
+    bar.querySelector('.time').after(chain)
+  }
+  const actions = document.createElement('div')
+  actions.className = 'row'
+  bar.append(actions)
+  function action(name, fn) {
+    const btn = document.createElement('button')
+    btn.dataset.title = name
+    btn.innerHTML = icon(name)
+    btn.onclick = fn
+    actions.append(btn)
+  }
+  function edit() {
+    preview.hidden = true
+    el.className = 'editing'
+    activate(el)
+    actions.className = 'row'
+    bar.append(actions)
+    bar.style.display = ''
+    source.style.display = ''
+    editor.refresh()
+    editor.focus()
+  }
+  if (markdown) action('edit', edit)
+  action('copy', el.duplicate)
+  action('up', () => {
+    if (el.previousElementSibling) list.insertBefore(el, el.previousElementSibling)
+  })
+  action('down', () => {
+    if (el.nextElementSibling) list.insertBefore(el.nextElementSibling, el)
+  })
+  action('trash', () => {
+    el.remove()
+    refresh()
+  })
+  function showResult(value, number, result) {
+    const output = el.querySelector('.output') || document.createElement('pre')
+    output.className = 'output'
+    el.querySelector('.toggle-output').hidden = false
+    output.textContent = value
+    el.append(output)
+    el.dataset.execution = number
+    if (result) el.dataset.result = result
+    bar.querySelector('.time').textContent = t(result || 'savedOutput')
+  }
+  el.showResult = showResult
+  function execute() {
+    if (markdown) {
+      preview.replaceChildren()
+      for (const line of (editor.getValue() || t('emptyMarkdown')).split('\n')) {
+        const match = line.match(/^(#{1,3}) (.*)$/)
+        const node = document.createElement(match ? 'h' + match[1].length : 'p')
+        node.textContent = match ? match[2] : line
+        preview.append(node)
+      }
+      bar.style.display = source.style.display = 'none'
+      el.className = 'markdown'
+      actions.className = 'actions'
+      el.append(actions)
+      preview.hidden = false
+    } else if (editor.getValue().trim()) {
+      runCells([el], true)
+    }
+  }
+  el.execute = execute
+  run.onclick = execute
+  preview.ondblclick = edit
+  el.onmousedown = () => activate(el)
+  editor.on('change', () => {
+    if (!markdown) {
+      el.querySelector('.output')?.remove()
+      el.querySelector('.toggle-output').hidden = true
+      el.setOutputCollapsed(false)
+      delete el.dataset.execution
+      delete el.dataset.result
+      bar.querySelector('.time').textContent = ''
+      refresh()
+    }
+    updateDirty()
+  })
+  el.translateControls = () => {
+    fold.title = t(el.classList.contains('collapsed') ? 'expand' : 'collapse')
+    if (markdown) {
+      if (!editor.getValue() && !preview.hidden) preview.firstChild.textContent = t('emptyMarkdown')
+    } else {
+      editor.setOption('screenReaderLabel', t('shellLabel'))
+      el.setRunNext(el.runNext)
+      el.setOutputCollapsed(el.outputCollapsed)
+      if (el.dataset.execution)
+        bar.querySelector('.time').textContent = t(el.dataset.result || 'savedOutput')
+    }
+  }
+  translate(el)
+  if (focus) {
+    editor.focus()
+    el.scrollIntoView({ block: 'nearest' })
+  } else if (markdown && !editing) execute()
+  refresh()
+  return el
+}
+byId('code').onclick = () => add(false)
+byId('md').onclick = () => add(true)

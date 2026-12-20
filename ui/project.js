@@ -1,0 +1,134 @@
+// JSON Project JSON stores source and output. Restoring a project never runs commands.
+let projectName = null
+const filename = document.querySelector('#filename')
+
+function snapshot() {
+  const cells = Array.from(list.children)
+  const blocks = cells.map((el) => {
+    const source = el.editor.getValue()
+    const collapsed = el.classList.contains('collapsed')
+    if (!el.classList.contains('code')) {
+      return { type: 'markdown', source, collapsed, editing: el.classList.contains('editing') }
+    }
+    return {
+      type: 'code',
+      shell: 'PowerShell',
+      source,
+      collapsed,
+      runNext: el.runNext,
+      outputCollapsed: el.outputCollapsed,
+      execution: Number(el.dataset.execution) || null,
+      result: el.dataset.result === 'running' ? undefined : el.dataset.result,
+      output: el.querySelector('.output')?.textContent ?? null,
+    }
+  })
+  return {
+    version: 1,
+    nextExecution: counter,
+    active: cells.findIndex((el) => el.classList.contains('active')),
+    blocks,
+  }
+}
+function parseSession(text) {
+  const data = JSON.parse(text.replace(/^\uFEFF/, ''))
+  if (
+    data?.version !== 1 ||
+    !Array.isArray(data.blocks) ||
+    !Number.isInteger(data.active) ||
+    data.active < -1 ||
+    data.active >= data.blocks.length ||
+    !Number.isSafeInteger(data.nextExecution) ||
+    data.nextExecution < 1
+  )
+    throw Error('session')
+  for (const b of data.blocks) {
+    if (typeof b?.source !== 'string') throw Error('source')
+    if (b.collapsed !== undefined && typeof b.collapsed !== 'boolean') throw Error('collapsed')
+    if (b.type === 'markdown' && typeof b.editing === 'boolean') continue
+    if (b.type !== 'code' || b.shell !== 'PowerShell') throw Error('type')
+    if (b.outputCollapsed !== undefined && typeof b.outputCollapsed !== 'boolean')
+      throw Error('outputCollapsed')
+    if (b.runNext !== undefined && typeof b.runNext !== 'boolean') throw Error('runNext')
+    if (b.result !== undefined && !['ok', 'error', 'stopped', 'closed'].includes(b.result))
+      throw Error('status')
+    if (b.execution === null && b.output === null && b.result === undefined) continue
+    if (
+      !Number.isSafeInteger(b.execution) ||
+      b.execution < 1 ||
+      b.execution >= data.nextExecution ||
+      typeof b.output !== 'string'
+    )
+      throw Error('result')
+  }
+  return data
+}
+function restore(data) {
+  list.replaceChildren()
+  counter = data.nextExecution
+  for (const block of data.blocks) {
+    const el = add(block.type === 'markdown', block.source, false, block.editing)
+    if (block.collapsed) el.setCollapsed(true)
+    if (block.type === 'code' && block.runNext) el.setRunNext(true)
+    if (block.type === 'code' && block.execution !== null)
+      el.showResult(block.output, block.execution, block.result)
+    if (block.outputCollapsed && block.execution != null) el.setOutputCollapsed(true)
+  }
+  if (data.active >= 0) activate(list.children[data.active])
+  refresh()
+}
+// Changing the active block or previewing Markdown leaves the project content unchanged.
+function content(session = snapshot()) {
+  return JSON.stringify(session, (key, value) =>
+    key === 'active' || key === 'editing' ? undefined : value,
+  )
+}
+let baseline = content()
+let saving = null
+let busy = false
+function updateDirty() {
+  const changed = content() !== baseline
+  byId('dirty').hidden = !changed
+  byId('save').title = changed ? t('dirtyHint') : t('saveHint')
+  return changed
+}
+// Watch only the block list because CodeMirror frequently rebuilds its own lines.
+new MutationObserver(updateDirty).observe(list, { childList: true })
+function allowDiscard() {
+  return !updateDirty() || showDialog(t('unsaved'), t('lost', { name: filename.textContent }), true)
+}
+function showProject(name, data) {
+  document.body.classList.remove('home')
+  document.querySelector('header').style.display = ''
+  lastStatus = 'ready'
+  renderExecution()
+  projectName = name
+  filename.textContent = name ?? t('untitled')
+  restore(data)
+  baseline = content()
+  updateDirty()
+  byId('workspace').scrollTo(0, 0)
+}
+byId('newProject').onclick = async () => {
+  if (busy || modal.open || !(await allowDiscard())) return
+  post('new')
+  showProject(null, { blocks: [], active: -1, nextExecution: 1 })
+}
+function save(action) {
+  if (busy || modal.open) return
+  if (document.body.classList.contains('home')) return
+  const data = snapshot()
+  saving = content(data)
+  busy = true
+  post(action + '\n' + JSON.stringify(data, null, 2))
+}
+byId('save').onclick = () => save('save')
+byId('saveAs').onclick = () => save('saveAs')
+byId('open').onclick = () => {
+  if (busy || modal.open) return
+  busy = true
+  post('open')
+}
+byId('close').onclick = async () => {
+  if (modal.open) return modal.close('cancel')
+  if (!busy && (await allowDiscard())) post('exit')
+}

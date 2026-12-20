@@ -1,0 +1,310 @@
+{
+  "cancel": {
+    "ru": "Отмена",
+    "en": "Cancel"
+  },
+  "create": {
+    "ru": "Создать проект",
+    "en": "Create project"
+  },
+  "openProject": {
+    "ru": "Открыть проект",
+    "en": "Open project"
+  },
+  "file": {
+    "ru": "Файл",
+    "en": "File"
+  },
+  "new": {
+    "ru": "Новый проект",
+    "en": "New project"
+  },
+  "openFile": {
+    "ru": "Открыть проект…",
+    "en": "Open project…"
+  },
+  "save": {
+    "ru": "Сохранить",
+    "en": "Save"
+  },
+  "saveAs": {
+    "ru": "Сохранить как…",
+    "en": "Save as…"
+  },
+  "close": {
+    "ru": "Закрыть",
+    "en": "Close"
+  },
+  "editMenu": {
+    "ru": "Правка",
+    "en": "Edit"
+  },
+  "addCode": {
+    "ru": "Добавить команду",
+    "en": "Add command"
+  },
+  "addMarkdown": {
+    "ru": "Добавить Markdown",
+    "en": "Add Markdown"
+  },
+  "view": {
+    "ru": "Вид",
+    "en": "View"
+  },
+  "toolbar": {
+    "ru": "Показать / скрыть панель",
+    "en": "Toggle toolbar"
+  },
+  "maximizeRestore": {
+    "ru": "Развернуть / восстановить",
+    "en": "Maximize / restore"
+  },
+  "help": {
+    "ru": "Справка",
+    "en": "Help"
+  },
+  "shortcuts": {
+    "ru": "Горячие клавиши",
+    "en": "Keyboard shortcuts"
+  },
+  "language": {
+    "ru": "Язык",
+    "en": "Language"
+  },
+  "minimize": {
+    "ru": "Свернуть",
+    "en": "Minimize"
+  },
+  "maximize": {
+    "ru": "Развернуть",
+    "en": "Maximize"
+  },
+  "restore": {
+    "ru": "Восстановить",
+    "en": "Restore"
+  },
+  "untitled": {
+    "ru": "Без названия",
+    "en": "Untitled"
+  },
+  "dirty": {
+    "ru": "Есть несохранённые изменения",
+    "en": "Unsaved changes"
+  },
+  "openHint": {
+    "ru": "Открыть (Ctrl+O)",
+    "en": "Open (Ctrl+O)"
+  },
+  "saveHint": {
+    "ru": "Сохранить (Ctrl+S)",
+    "en": "Save (Ctrl+S)"
+  },
+  "open": {
+    "ru": "Открыть",
+    "en": "Open"
+  },
+  "runAll": {
+    "ru": "Запустить всё",
+    "en": "Run all"
+  },
+  "command": {
+    "ru": "Команда",
+    "en": "Command"
+  },
+  "runCell": {
+    "ru": "Запустить блок",
+    "en": "Run block"
+  },
+  "insertCode": {
+    "ru": "+ Команда",
+    "en": "+ Command"
+  },
+  "drag": {
+    "ru": "Перетащить блок",
+    "en": "Drag block"
+  },
+  "empty": {
+    "ru": "Добавьте первый блок",
+    "en": "Add your first block"
+  },
+  "discard": {
+    "ru": "Продолжить без сохранения",
+    "en": "Continue without saving"
+  },
+  "gotIt": {
+    "ru": "Понятно",
+    "en": "OK"
+  },
+  "shellLabel": {
+    "ru": "Команда PowerShell",
+    "en": "PowerShell command"
+  },
+  "expandOutput": {
+    "ru": "Показать вывод",
+    "en": "Show output"
+  },
+  "collapseOutput": {
+    "ru": "Свернуть вывод",
+    "en": "Hide output"
+  },
+  "blocks": {
+    "ru": "Блоков · ",
+    "en": "Blocks · "
+  },
+  "running": {
+    "ru": "Выполняется…",
+    "en": "Running…"
+  },
+  "ok": {
+    "ru": "Готово",
+    "en": "Done"
+  },
+  "ready": {
+    "ru": "Готово",
+    "en": "Ready"
+  },
+  "error": {
+    "ru": "Ошибка",
+    "en": "Error"
+  },
+  "stopped": {
+    "ru": "Остановлено",
+    "en": "Stopped"
+  },
+  "closed": {
+    "ru": "Сессия завершена",
+    "en": "Session ended"
+  },
+  "expand": {
+    "ru": "Развернуть блок",
+    "en": "Expand block"
+  },
+  "collapse": {
+    "ru": "Свернуть блок",
+    "en": "Collapse block"
+  },
+  "preview": {
+    "ru": "Показать текст",
+    "en": "Preview Markdown"
+  },
+  "run": {
+    "ru": "Выполнить (Shift+Enter)",
+    "en": "Run (Shift+Enter)"
+  },
+  "chain": {
+    "ru": "Запустить следующий",
+    "en": "Run next"
+  },
+  "chainLabel": {
+    "ru": "Запустить следующий блок после успешного выполнения",
+    "en": "Run the next block on success"
+  },
+  "unchain": {
+    "ru": "Отключить запуск следующей команды",
+    "en": "Stop after this command"
+  },
+  "chainHint": {
+    "ru": "После успеха запустить следующую непустую команду",
+    "en": "Run the next nonempty command on success"
+  },
+  "edit": {
+    "ru": "Редактировать",
+    "en": "Edit"
+  },
+  "copy": {
+    "ru": "Дублировать блок",
+    "en": "Duplicate block"
+  },
+  "up": {
+    "ru": "Выше",
+    "en": "Move up"
+  },
+  "down": {
+    "ru": "Ниже",
+    "en": "Move down"
+  },
+  "trash": {
+    "ru": "Удалить блок",
+    "en": "Delete block"
+  },
+  "savedOutput": {
+    "ru": "Сохранённый вывод",
+    "en": "Saved output"
+  },
+  "emptyMarkdown": {
+    "ru": "Двойной щелчок для редактирования",
+    "en": "Double-click to edit"
+  },
+  "fileError": {
+    "ru": "Ошибка работы с файлом",
+    "en": "File error"
+  },
+  "openError": {
+    "ru": "Не удалось открыть проект",
+    "en": "Could not open project"
+  },
+  "invalid": {
+    "ru": "Выберите корректный JSON-файл Termnote версии 1.",
+    "en": "Choose a valid Termnote version 1 JSON file."
+  },
+  "stop": {
+    "ru": "■ Остановить",
+    "en": "■ Stop"
+  },
+  "stopHint": {
+    "ru": "Остановить и сбросить сессию PowerShell",
+    "en": "Stop and reset the PowerShell session"
+  },
+  "runningBlock": {
+    "ru": "Выполняется блок {number}",
+    "en": "Running block {number}"
+  },
+  "dirtyHint": {
+    "ru": "Есть несохранённые изменения (Ctrl+S)",
+    "en": "Unsaved changes (Ctrl+S)"
+  },
+  "unsaved": {
+    "ru": "Несохранённые изменения",
+    "en": "Unsaved changes"
+  },
+  "lost": {
+    "ru": "Изменения в проекте «{name}» будут потеряны.",
+    "en": "Changes to “{name}” will be lost."
+  },
+  "keys": {
+    "ru": "Ctrl+N — новый проект\nCtrl+O — открыть\nCtrl+S — сохранить\nCtrl+Shift+S — сохранить как\nShift+Enter — запустить блок\nTab / Shift+Tab — изменить отступ\nEsc — отменить перетаскивание",
+    "en": "Ctrl+N — New project\nCtrl+O — Open\nCtrl+S — Save\nCtrl+Shift+S — Save as\nShift+Enter — Run block\nTab / Shift+Tab — Indent / outdent\nEsc — Cancel drag"
+  },
+  "languageError": {
+    "ru": "Не удалось сохранить язык интерфейса",
+    "en": "Could not save language preference"
+  },
+  "extension": {
+    "ru": "Выберите файл с расширением .json",
+    "en": "Choose a file with the .json extension"
+  },
+  "startFailed": {
+    "ru": "PowerShell не запустился",
+    "en": "PowerShell failed to start"
+  },
+  "sessionEnded": {
+    "ru": "Сессия PowerShell завершена",
+    "en": "PowerShell session ended"
+  },
+  "sessionClosed": {
+    "ru": "Сессия закрыта",
+    "en": "Session closed"
+  },
+  "limit": {
+    "ru": "\n… Вывод ограничен 1 МБ или 10 000 строками.\n",
+    "en": "\n… Output limited to 1 MiB or 10,000 lines.\n"
+  },
+  "windowFailed": {
+    "ru": "Не удалось создать окно",
+    "en": "Could not create window"
+  },
+  "viewFailed": {
+    "ru": "Не удалось создать WebView",
+    "en": "Could not create WebView"
+  }
+}

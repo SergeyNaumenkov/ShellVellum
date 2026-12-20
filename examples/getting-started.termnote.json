@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "nextExecution": 1,
+  "active": 1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Plan your reading week\nHow many pages should you read each day to finish a book on time? Run each command block with Shift+Enter. All three blocks share one PowerShell session.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$totalPages = 320\n$pagesRead = 110\n$daysLeft = 7\n\"$pagesRead of $totalPages pages complete\"",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Set a daily goal\nThe variables from the first block are still available. Round up so that a partial page counts as a full page.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$remaining = $totalPages - $pagesRead\n$dailyGoal = [math]::Ceiling($remaining / $daysLeft)\n\"Read $dailyGoal pages per day.\"",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Try a shorter deadline\nRun the block below, then rerun only the calculation above. Your goal should change from 30 to 53 pages per day. Running the first block again resets the deadline.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$daysLeft = 4\n\"New deadline: $daysLeft days from now.\"",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    }
+  ]
+}

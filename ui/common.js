@@ -1,0 +1,44 @@
+// Shared UI controls and commands sent to Rust.
+const byId = (id) => document.getElementById(id)
+const post = (message) => window.ipc.postMessage(message)
+const logoUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(byId('brand').innerHTML)
+document.querySelectorAll('img.logo').forEach((image) => (image.src = logoUrl))
+const paths = {
+  open: 'M3 17V5h7l2 3h8v3M3 19l3-8h16l-3 8z',
+  save: 'M4 3h12l5 5v13H4z M8 3v7h8V3M8 21v-7h9v7',
+  minimize: 'M4 12h16',
+  maximize: 'M4 4h16v16H4z',
+  restore: 'M4 8h12v12H4zM8 8V4h12v12h-4',
+  close: 'M4 4l16 16M20 4L4 20',
+
+  file: 'M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6m-6 4h4',
+  play: 'M6 4l13 8-13 8z',
+  plus: 'M5 12h14M12 5v14',
+  up: 'M6 15l6-6 6 6',
+  down: 'M6 9l6 6 6-6',
+  copy: 'M9 9h12v12H9z M15 6V3H3v12h3',
+  trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  edit: 'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
+  check: 'M4 12l5 5L20 6',
+}
+function icon(name) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[name] + '"/></svg>'
+}
+document
+  .querySelectorAll('[data-icon]')
+  .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)))
+const modal = byId('modal')
+function showDialog(title, message, discard = false) {
+  if (modal.open) return Promise.resolve(false)
+  byId('modalTitle').textContent = title
+  byId('message').textContent = message
+  byId('cancel').hidden = !discard
+  byId('ok').textContent = discard ? t('discard') : t('gotIt')
+  byId('ok').className = discard ? 'danger' : 'primary'
+  modal.returnValue = 'cancel'
+  modal.showModal()
+  return new Promise((resolve) => {
+    modal.addEventListener('close', () => resolve(modal.returnValue === 'ok'), { once: true })
+  })
+}
+
