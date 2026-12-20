@@ -1,0 +1,24 @@
+{
+  "name": "Termnote Dark",
+  "scheme": "dark",
+  "colors": {
+    "canvas": "#101217",
+    "panel": "#161920",
+    "raised": "#191d25",
+    "hover": "#232832",
+    "line": "#2a303b",
+    "text": "#ebedf4",
+    "muted": "#99a3b4",
+    "scroll": "#5c5c5c",
+    "accent": "#70e1bc",
+    "success": "#54d885",
+    "warning": "#efc456",
+    "error": "#ff7277",
+    "blue": "#84bef9",
+    "purple": "#c59afa",
+    "pink": "#f497b7",
+    "orange": "#f3bb76",
+    "green": "#b6df8e",
+    "cyan": "#76ddcd"
+  }
+}

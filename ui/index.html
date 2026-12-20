@@ -13,6 +13,30 @@
       <button value="ok" id="ok"></button>
    </form>
 </dialog>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="settings-top row">
+    <strong id="settingsTitle" data-i18n="settings"></strong>
+    <button id="settingsClose" data-title="close" data-label="close" data-icon="close"></button>
+  </div>
+  <div class="settings-body">
+    <div id="settingsNav"></div>
+    <section id="settingsPage">
+      <h2 id="pageTitle"></h2>
+      <p id="pageInfo"></p>
+      <div id="settingsFields"></div>
+      <p id="settingsNotice" role="alert"></p>
+    </section>
+  </div>
+  <div class="settings-bottom row">
+    <button id="resetSettings" data-i18n="resetAll"></button>
+    <span class="spacer"></span>
+    <button id="cancelSettings" data-i18n="cancel"></button>
+    <button class="primary" id="saveSettings" data-i18n="savePreferences"></button>
+  </div>
+</dialog>
+<script type="application/json" id="themeCatalog">/* themes */</script>
+<script type="application/json" id="settingsSchema">/* schema */</script>
+<script type="application/json" id="initialSettings">/* preferences */</script>
 <div id="welcome">
    <section>
       <h1><img class="logo" alt="">Termnote</h1>
@@ -26,14 +50,17 @@
       <button data-do="open"><span data-i18n="openFile"></span> <kbd>Ctrl+O</kbd></button>
       <button data-do="save"><span data-i18n="save"></span> <kbd>Ctrl+S</kbd></button>
       <button id="saveAs"><span data-i18n="saveAs"></span> <kbd>Ctrl+Shift+S</kbd></button>
+      <button data-do="openSettings"><span data-i18n="settings"></span><kbd>Ctrl+,</kbd></button>
       <button data-do="close"><span data-i18n="close"></span> <kbd>Alt+F4</kbd></button>
    </div></details>
    <details class="projectMenu"><summary><span data-i18n="editMenu"></span></summary><div class="menu">
       <button data-do="code"><span data-i18n="addCode"></span></button>
+      <button data-do="snippet"><span data-i18n="addSnippet"></span></button>
       <button data-do="md"><span data-i18n="addMarkdown"></span></button>
    </div></details>
    <details class="projectMenu"><summary><span data-i18n="view"></span></summary><div class="menu">
       <button id="toggleToolbar"><span data-i18n="toolbar"></span></button>
+      <button data-do="toggleOutline"><span data-i18n="toggleOutline"></span><kbd>Ctrl+B</kbd></button>
       <button data-do="maximize"><span data-i18n="maximizeRestore"></span></button>
    </div></details>
    <details><summary><span data-i18n="help"></span></summary><div class="menu">
@@ -47,22 +74,51 @@
       </div>
    </details>
    <div id="drag"></div>
+   <button id="openSettings" data-title="settings" data-label="settings" data-icon="settings"></button>
    <button id="minimize" data-title="minimize" data-icon="minimize"></button>
    <button id="maximize" data-title="maximize" data-icon="maximize"></button>
    <button id="close" data-title="close" data-icon="close"></button>
 </nav>
-<header><img class="logo" alt=""><strong>Termnote</strong>
+<header>
+   <button id="toggleOutline" data-icon="sidebar" data-title="toggleOutline" data-label="toggleOutline" aria-controls="outline"></button>
+   <img class="logo" alt=""><strong>Termnote</strong>
    <span class="path row" data-icon="file"><span id="filename"></span></span>
    <span hidden id="dirty" data-title="dirty"></span>
    <span class="spacer"></span>
    <button id="open" data-title="openHint" data-icon="open"><span data-i18n="open"></span></button>
    <button id="save" data-title="saveHint" data-icon="save"><span data-i18n="save"></span></button>   <button id="all" data-icon="play"></button>
+   <button id="toggleResults" data-icon="sidebar" data-title="toggleResults" data-label="toggleResults" aria-controls="results"></button>
 </header>
+<div id="notebook">
+<aside id="outline" aria-labelledby="outlineTitle">
+  <div class="row">
+    <strong id="outlineTitle" data-i18n="outline"></strong>
+    <button data-do="toggleOutline" data-icon="close" data-title="hideOutline" data-label="hideOutline"></button>
+  </div>
+  <div id="outlineItems"></div>
+  <p id="outlineEmpty" data-i18n="outlineEmpty"></p>
+</aside>
 <div id="workspace"><main>
    <section id="cells"></section>
    <div class="row add"><button id="code" data-icon="plus"><span data-i18n="command"></span></button><button id="md"
-         data-icon="plus">Markdown</button></div>
+         data-icon="plus">Markdown</button>
+      <button id="snippet" data-icon="plus"><span data-i18n="snippet"></span></button></div>
 </main></div>
+<aside id="results" aria-labelledby="resultsTitle" hidden>
+  <div class="row">
+    <button id="resultsTitle" data-i18n="results" aria-pressed="true"></button>
+    <button id="variablesTitle" data-i18n="variables" aria-pressed="false"></button>
+    <button data-do="toggleResults" data-icon="close" data-title="hideResults" data-label="hideResults"></button>
+  </div>
+  <section id="variablesPane" hidden>
+    <input id="variableSearch" type="search" data-label="searchVariables">
+    <p id="variableNotice" role="status"></p>
+    <div id="variableList"></div>
+  </section>
+  <div id="resultItems"></div>
+  <p id="resultsEmpty" data-i18n="resultsEmpty"></p>
+</aside>
+</div>
 <footer><span class="dot"></span><span id="status"></span><span class="spacer"></span><span
       class="hint">Shift + Enter &nbsp; <span data-i18n="runCell"></span> · </span><span id="count"></span></footer>
 <template id="cell-template">
@@ -73,20 +129,19 @@
       <span class="language"></span>
       <i class="spacer"></i>
       <span class="time"></span>
+      <span class="duration" data-title="elapsed"></span>
     </div>
     <div class="source"></div>
     <div class="insert">
       <button class="insert-code"><span data-i18n="insertCode"></span></button>
       <button class="insert-md">+ Markdown</button>
+      <button class="insert-snippet">+ <span data-i18n="snippet"></span></button>
     </div>
     <button class="grip" data-title="drag" data-label="drag">⠿</button>
     <button class="toggle-output" hidden></button>    <div class="preview" hidden></div>
   </article>
 </template>
+<script type="text/plain" id="licenses">/* licenses */</script>
 <script type="application/json" id="translations">/* messages */</script>
 <script>/* scripts */</script>
 </body></html>
-
-
-
-

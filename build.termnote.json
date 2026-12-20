@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "nextExecution": 1,
+  "active": -1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Build Termnote from source\nChoose Run all to check the toolchain, verify the project and build the release executable.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "if (!(Test-Path -LiteralPath './Cargo.toml')) { throw 'Open build.termnote.json from the repository root.' }",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Check the toolchain",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "foreach ($tool in 'rustc', 'cargo', 'git') {\n    & $tool --version\n    if ($LASTEXITCODE -ne 0) { throw \"Could not run $tool\" }\n}",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Check formatting",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo fmt --check 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Run Clippy",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo clippy --locked --all-targets -- -D warnings 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Run tests",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo test --locked 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "## Build the release executable\nThe default output is target/release/termnote.exe.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo build --release --locked 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    }
+  ]
+}

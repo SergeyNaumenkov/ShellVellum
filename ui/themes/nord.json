@@ -1,0 +1,24 @@
+{
+  "name": "Nord",
+  "scheme": "dark",
+  "colors": {
+    "canvas": "#242933",
+    "panel": "#2e3440",
+    "raised": "#353c4a",
+    "hover": "#434c5e",
+    "line": "#505d72",
+    "text": "#eceff4",
+    "muted": "#bac5d8",
+    "scroll": "#64748b",
+    "accent": "#88c0d0",
+    "success": "#a3be8c",
+    "warning": "#ebcb8b",
+    "error": "#e5828e",
+    "blue": "#81a1c1",
+    "purple": "#b48ead",
+    "pink": "#dba4c9",
+    "orange": "#d08770",
+    "green": "#a3be8c",
+    "cyan": "#8fbcbb"
+  }
+}

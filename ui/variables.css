@@ -1,0 +1,83 @@
+#results > .row {
+  padding: 0 0 8px;
+  gap: 2px;
+}
+#results > .row button {
+  font-size: 12px;
+  padding: 6px 4px;
+}
+#results > .row button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+#variablesPane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-size: 13px;
+}
+#variablesPane input,
+#variablesPane select {
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  padding: 6px;
+  border-radius: 5px;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
+#variableNotice {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 10px 4px;
+}
+#variableList {
+  overflow: auto;
+}
+.variable-row {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 4px;
+  overflow-wrap: anywhere;
+}
+.variable-row > div,
+.variable-row form {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.variable-row button {
+  padding: 3px;
+  flex: none;
+}
+.variable-name {
+  font: 600 13px Consolas, monospace;
+  color: var(--accent);
+  margin-right: auto;
+}
+.variable-type {
+  color: var(--muted);
+  font-size: 11px;
+}
+.variable-value,
+.variable-child,
+.variable-row summary {
+  display: block;
+  padding: 4px 0 0;
+  font: 13px/1.45 Consolas, monospace;
+  white-space: pre-wrap;
+}
+.variable-row summary {
+  cursor: pointer;
+}
+.variable-row summary::before {
+  content: '▸ ';
+  color: var(--muted);
+}
+.variable-row details[open] summary::before {
+  content: '▾ ';
+}
+.variable-child {
+  padding-left: 12px;
+  color: var(--muted);
+}

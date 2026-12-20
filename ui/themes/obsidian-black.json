@@ -1,0 +1,24 @@
+{
+  "name": "Obsidian Black",
+  "scheme": "dark",
+  "colors": {
+    "canvas": "#050505",
+    "panel": "#0c0c0c",
+    "raised": "#141414",
+    "hover": "#242424",
+    "line": "#ffffff",
+    "text": "#fafafa",
+    "muted": "#bbbbbb",
+    "scroll": "#707070",
+    "accent": "#ffffff",
+    "success": "#67e89b",
+    "warning": "#ffce66",
+    "error": "#ff7373",
+    "blue": "#88caff",
+    "purple": "#c4afff",
+    "pink": "#ff9dc6",
+    "orange": "#ffb373",
+    "green": "#b5ea94",
+    "cyan": "#7de4df"
+  }
+}

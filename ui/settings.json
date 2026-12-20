@@ -1,0 +1,18 @@
+{
+  "language": {"group":"general","default":"en","options":["en","ru"]},
+  "showOutline": {"group":"general","default":true},
+  "showResults": {"group":"general","default":true},
+  "theme": {"group":"appearance","default":"termnote-dark"},
+  "accent": {"group":"appearance","default":"auto","options":["auto","#70e1bc","#8bbdff","#c4a4ff","#ffae91","#f3d16b"]},
+  "pageWidth": {"group":"appearance","default":860,"options":[720,860,1040,1280]},
+  "compact": {"group":"appearance","default":false},
+  "editorFont": {"group":"editor","default":"Consolas","options":["Consolas","Cascadia Mono","Courier New"]},
+  "fontSize": {"group":"editor","default":14,"options":[12,13,14,15,16,18,20,22,24]},
+  "tabSize": {"group":"editor","default":4,"options":[2,4,8]},
+  "lineNumbers": {"group":"editor","default":true},
+  "wordWrap": {"group":"editor","default":true},
+  "autoClose": {"group":"editor","default":true},
+  "outputHeight": {"group":"terminal","default":340,"options":[160,240,340,480,640,960]},
+  "autoScroll": {"group":"terminal","default":true},
+  "showDuration": {"group":"terminal","default":true}
+}

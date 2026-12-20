@@ -4,6 +4,7 @@
 <h1 align="center">Termnote</h1>
 <p align="center">
   A Windows notebook for PowerShell and Markdown<br>
+  <a href="https://github.com/SergeyNaumenkov/termnote/releases/latest">Download</a> ·
   <a href="#run-from-source">Build</a> ·
   <a href="#example-notebooks">Examples</a> ·
   <a href="#keyboard-shortcuts">Shortcuts</a> ·
@@ -15,13 +16,28 @@ Write instructions in Markdown, run PowerShell commands one block at a time, and
 
 All command blocks in a project share one PowerShell session. Define a variable in one block, use it in another, and rerun either block as you work.
 
-![The getting started notebook shows Markdown instructions and two PowerShell blocks that share variables to calculate a daily reading goal.](docs/screenshots/getting-started.png)
+![Termnote Dark showing a reading plan, two PowerShell commands and the live Variables sidebar](docs/screenshots/getting-started.png)
 
 ## Run from source
 
 You need Windows, Windows PowerShell (`powershell.exe`), the Microsoft Edge WebView2 Runtime, and a Rust toolchain that supports the 2024 edition. For the MSVC toolchain, install Visual Studio Build Tools with the **Desktop development with C++** workload.
 
-From the directory containing `Cargo.toml`, run:
+### Build Termnote with Termnote
+
+Download the Windows executable from [GitHub Releases](https://github.com/SergeyNaumenkov/termnote/releases/latest) and use it to build the current source code. The build notebook also needs Git, rustfmt and Clippy. If you use rustup, run `rustup component add rustfmt clippy` to install the two Rust tools.
+
+1. Clone this repository or download and extract its source ZIP.
+2. Launch the downloaded Termnote executable from outside the source tree.
+3. Press **Ctrl+O** and open [build.termnote.json](build.termnote.json) in the repository root, next to `Cargo.toml`.
+4. Review the commands and click **Run all**. Termnote checks the toolchain and formatting, runs Clippy and the tests, then builds the release executable. If a step fails, the notebook stops at that block.
+
+The new executable is `target\release\termnote.exe` by default. Close the notebook without saving to keep the checked-in copy free of local build logs.
+
+![Termnote building itself with Clippy, tests and a release build completed in the Obsidian Black theme](docs/screenshots/build.png)
+
+### Build manually with Cargo
+
+From the directory containing `Cargo.toml`, run the development build with
 
 ```powershell
 cargo run --locked
@@ -36,18 +52,60 @@ cargo build --release --locked
 
 Cargo embeds the interface and PowerShell runner in the executable. No Node.js installation or separate frontend build is required.
 
-## Interface language
+## Settings
+
+Open **File → Settings**, click the gear in the title bar, or press **Ctrl+,**. Changes are previewed immediately. Choose **Save settings** to keep them, or **Cancel** to undo the preview. **Reset all** restores the defaults for all four sections until you save or cancel.
+
+- **General** — Choose the interface language and which sidebars to show on startup.
+- **Appearance** — Choose a theme and accent color, change notebook width, or use compact blocks.
+- **Editor** — Adjust the font, text size, indentation, line numbers, wrapping, and automatic bracket pairing.
+- **Terminal** — Set the maximum output height, follow new output, or hide execution times.
+
+### Themes
+
+Choose Termnote Dark (default), Obsidian Black, Termnote Light, Dracula, Nord or Tokyo Night under **Settings → Appearance**. Select **A** to follow the theme's accent. A manual accent stays selected across themes.
+
+![Appearance settings with six theme previews and Termnote Light selected](docs/screenshots/themes.png)
+
+To add a theme, create `%APPDATA%\Termnote\themes\` and save a UTF-8 file such as `ocean.json` there. Restart Termnote to load it.
+
+```json
+{
+  "name": "Ocean",
+  "scheme": "dark",
+  "colors": {
+    "canvas": "#091725",
+    "panel": "#102539",
+    "accent": "#66D9EF"
+  }
+}
+```
+
+Omitted colors inherit from [Termnote Dark](ui/themes/termnote-dark.json) or [Termnote Light](ui/themes/termnote-light.json) according to the scheme. Use the same keys and six-digit hex values. Invalid themes are skipped. Keep the filename stable because it identifies the saved selection.
+
+### Interface language
 
 Termnote starts in English on first launch. Choose **Language** in the title bar to switch between English and Russian, even while a command is running.
 
-Termnote saves your choice in `%APPDATA%\Termnote\language.txt`. Switching languages leaves project files, command output, and the active PowerShell session unchanged.
+Termnote stores user preferences in `%APPDATA%\Termnote\settings.json`, separately from project files. Switching languages leaves command output and the active PowerShell session unchanged.
+
+```json
+{
+  "language": "en"
+}
+```
+
+The supported values are `en` and `ru`. If you edit the file manually, restart Termnote to apply the change. When `settings.json` is missing, Termnote imports the previous language from `language.txt` if available. The old file stays in place for earlier versions of Termnote.
+
+If the file contains malformed JSON or is not a JSON object, Termnote saves a copy as `settings-invalid-*.bak` in the same folder before restoring the defaults.
 
 ## Example notebooks
 
-Open either file with **Ctrl+O**. Both examples run offline using built-in PowerShell commands and sample data. They do not modify any files.
+Open any example with **Ctrl+O**. The first two use built-in PowerShell commands. The Python example requires Python 3 on PATH. They do not modify any files.
 
 - [Getting started](examples/getting-started.termnote.json) — Calculate a reading goal across three blocks, then change one variable and rerun the calculation.
 - [Analyze a build log](examples/build-log.termnote.json) — Parse sample build events, count warnings and errors, and filter the report by severity.
+- [Named Python source](examples/python-source.termnote.json) — Edit a Python script and run it from a separate command block.
 
 <details>
 <summary>Screenshot of the build log notebook</summary>
@@ -78,11 +136,53 @@ Press **Ctrl+N** to create a project, then use the **+** button for a command bl
 
 To run both steps with one click, enable **Run next** on the first block and press its play button. The down-arrow toggle sits next to the execution status.
 
+## Navigating a notebook
+
+The **Outline** sidebar lists Markdown headings and the first line of each command. Select an entry to jump to that block. The highlight follows the notebook as you scroll. Press **Ctrl+B** to hide or show the sidebar.
+
+The **Results** sidebar shows each command's latest status, duration and a short output preview. Select a row to jump to the command. Use the rightmost toolbar button to toggle the panel. On narrow windows it opens over the notebook.
+
+Each command shows its elapsed time from dispatch to completion, including PowerShell startup for the first command in a session. Each step in a chain has its own timer. Saving a project keeps the last duration alongside the result.
+
+### Session variables
+
+Open **Variables** in the right sidebar to inspect the live PowerShell session. Search by name or type. The list refreshes when opened and after a run or chain finishes.
+
+Try these two blocks. Run the first, edit `$port` with the pencil button, then run only the second.
+
+```powershell
+$port = 8080
+$ports = 80, 443
+$server = [pscustomobject]@{ Name = 'localhost'; Port = $port }
+```
+
+```powershell
+Write-Output $port
+```
+
+Edits preserve the original type and affect the live session only. Rerunning an assignment overwrites the edited value. Stopping the shell or switching projects clears the session. Variable snapshots are excluded from project files. Plain strings can be visible in the sidebar, including secrets.
+
+The inspector shows up to 100 user variables. Expand one-dimensional arrays, hashtables and custom object note properties to preview up to 20 entries each (200 total). Previews truncate long strings. Editing supports short single-line strings, Boolean, Int32, Int64, Double and Decimal. Use a period as the decimal separator.
+
+### Named source blocks
+
+Choose **+ Source**, select a language and edit the name after `$blocks.`. Names are case-insensitive, up to 64 characters, and use ASCII letters, digits and underscores. Start with a letter or underscore. Renaming a source requires updating references in commands manually.
+
+The terminal icon in the source header inserts a separate command below it. Review the command and run it with **Shift+Enter**. For Python, the generated command sends multi-line text through standard input to preserve quotes on Windows.
+
+```powershell
+$blocks.myScript | python -X utf8 -
+```
+
+PowerShell runs in the current session. Python, JavaScript, Bash and SQL templates use locally installed Python 3, Node.js, Bash and SQLite CLI respectively. SQL uses an in-memory database. Source blocks themselves are skipped by **Run all** and chains. Commands referencing them run as usual. Termnote reserves `$blocks` for the source map once a notebook uses it. Treat source text as executable code when reviewing shared projects.
+
+![A named Python source block and its output from a separate PowerShell command in Tokyo Night](docs/screenshots/python-source.png)
+
 ## Working with blocks
 
 - **Run one block** with the play button or **Shift+Enter**. Output appears below the command as it arrives.
 - **Run a chain** by enabling **Run next** on each block that should continue to the next nonempty command. Markdown and blank commands are skipped.
-- **Run all** executes every nonempty command in document order, including collapsed blocks. Both chains and full runs stop on the first reported error.
+- **Run all** executes every nonempty command in document order, including collapsed blocks. Both chains and full runs stop on the first reported error. A PowerShell warning or native stderr with a successful exit shows a yellow warning and allows the next block to run. PowerShell errors and a nonzero final `$LASTEXITCODE` take precedence.
 - **Stop** cancels the queue and terminates the PowerShell session and its child processes. The next run starts a fresh session.
 - **Organize blocks** by dragging the six-dot handle or using the arrow buttons. Hover between blocks to insert a command or Markdown block. Duplicating a block copies its source without its output or automatic continuation setting.
 - **Preview Markdown** with **Shift+Enter**. Double-click the preview to edit it again. The current renderer supports paragraphs and three heading levels.
@@ -108,8 +208,10 @@ PowerShell variables, functions, and working-directory changes live only in the 
 
 | Shortcut | Action |
 | --- | --- |
+| Ctrl+, | Open settings |
 | Ctrl+N | Create a project |
 | Ctrl+O | Open a project |
+| Ctrl+B | Toggle the outline sidebar |
 | Ctrl+S | Save |
 | Ctrl+Shift+S | Save as |
 | Shift+Enter | Execute a command or preview Markdown |
@@ -129,7 +231,7 @@ These are proposed improvements. Priorities may change with feedback.
 - [ ] **Interactive input** — Respond to prompts while a command is running.
 - [ ] **Markdown** — Render lists, tables, links, and fenced code blocks.
 - [ ] **Project recovery** — Reopen recent notebooks and recover unsaved changes after a crash.
-- [ ] **Navigation** — Search across blocks and jump to Markdown headings.
+- [ ] **Navigation** — Search across blocks and filter the outline.
 - [ ] **Shell support** — Add PowerShell 7 and explore Bash through WSL.
 
 ## Development
@@ -141,6 +243,8 @@ Run the Rust tests on Windows with `cargo test --locked`. The runner tests start
 | [src/main.rs](src/main.rs) | Application lifecycle and message routing |
 | [src/window.rs](src/window.rs) | Window creation, resizing, and embedded WebView assets |
 | [src/project.rs](src/project.rs) | File dialogs and project writes |
+| [src/settings.rs](src/settings.rs) | User preferences, migration, and recovery |
+| [src/storage.rs](src/storage.rs) | Atomic writes for projects and settings |
 | [src/runner.rs](src/runner.rs) and [src/runner.ps1](src/runner.ps1) | PowerShell session, output streaming, and process cleanup |
 | [ui/cells.js](ui/cells.js) and [ui/editor.js](ui/editor.js) | Block controls and CodeMirror integration |
 | [ui/execution.js](ui/execution.js) and [ui/events.js](ui/events.js) | Execution queue and responses from Rust |

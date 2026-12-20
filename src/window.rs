@@ -1,5 +1,5 @@
 use crate::Event;
-use std::cell::Cell;
+use std::{cell::Cell, io};
 use winit::{
     dpi::{LogicalSize, PhysicalPosition, PhysicalSize},
     event_loop::{ActiveEventLoop, EventLoopProxy},
@@ -12,7 +12,10 @@ const DEFAULT_SIZE: LogicalSize<u32> = LogicalSize::new(1100, 760);
 const MIN_SIZE: LogicalSize<u32> = LogicalSize::new(500, 350);
 
 /// The UI draws the title bar and resize handles. Windows resizes the window.
-pub fn create(event_loop: &ActiveEventLoop) -> Window {
+pub fn create(
+    event_loop: &ActiveEventLoop,
+    proxy: EventLoopProxy<Event>,
+) -> io::Result<(Window, WebView)> {
     // The first icon group is also used by Windows Explorer.
     let icon = Icon::from_resource(1, None).ok();
     let attributes = Window::default_attributes()
@@ -24,9 +27,13 @@ pub fn create(event_loop: &ActiveEventLoop) -> Window {
         .with_min_inner_size(MIN_SIZE)
         .with_inner_size(DEFAULT_SIZE);
 
-    event_loop
-        .create_window(attributes)
-        .expect(crate::locale::text("windowFailed"))
+    let window = event_loop.create_window(attributes).map_err(|error| {
+        io::Error::other(format!("{}: {error}", crate::locale::text("windowFailed")))
+    })?;
+    let view = create_view(&window, proxy).map_err(|error| {
+        io::Error::other(format!("{}: {error}", crate::locale::text("viewFailed")))
+    })?;
+    Ok((window, view))
 }
 
 // WebView Embed the entire document so the WebView needs no files at runtime.
@@ -37,10 +44,20 @@ fn document() -> String {
         include_str!("../ui/vendor/codemirror/lib/codemirror.js"),
         include_str!("../ui/vendor/codemirror/mode/powershell/powershell.js"),
         include_str!("../ui/vendor/codemirror/addon/edit/closebrackets.js"),
+        include_str!("../ui/vendor/codemirror/mode/python/python.js"),
+        include_str!("../ui/vendor/codemirror/mode/javascript/javascript.js"),
+        include_str!("../ui/vendor/codemirror/mode/shell/shell.js"),
+        include_str!("../ui/vendor/codemirror/mode/sql/sql.js"),
         include_str!("../ui/common.js"),
         include_str!("../ui/i18n.js"),
+        include_str!("../ui/theme.js"),
+        include_str!("../ui/settings.js"),
         include_str!("../ui/editor.js"),
+        include_str!("../ui/snippets.js"),
         include_str!("../ui/cells.js"),
+        include_str!("../ui/outline.js"),
+        include_str!("../ui/results.js"),
+        include_str!("../ui/variables.js"),
         include_str!("../ui/project.js"),
         include_str!("../ui/execution.js"),
         include_str!("../ui/window.js"),
@@ -51,8 +68,20 @@ fn document() -> String {
         include_str!("../ui/vendor/codemirror/lib/codemirror.css"),
         include_str!("../ui/styles.css"),
         include_str!("../ui/editor.css"),
+        include_str!("../ui/outline.css"),
+        include_str!("../ui/results.css"),
+        include_str!("../ui/variables.css"),
+        include_str!("../ui/settings.css"),
     );
     include_str!("../ui/index.html")
+        .replace(
+            "/* licenses */",
+            concat!(
+                include_str!("../LICENSE"),
+                "\nCodeMirror\n",
+                include_str!("../ui/vendor/codemirror/LICENSE")
+            ),
+        )
         .replace(
             "lang=\"en\" data-app",
             &format!("lang=\"{}\" data-app", crate::locale::current()),
@@ -61,10 +90,13 @@ fn document() -> String {
         .replace("/* messages */", crate::locale::MESSAGES)
         .replace("/* styles */", styles)
         .replace("/* scripts */", &scripts)
+        .replace("/* schema */", crate::settings::SCHEMA)
+        .replace("/* preferences */", &crate::settings::initial_values())
+        .replace("/* themes */", &crate::themes::json())
 }
 
-pub fn create_view(window: &Window, proxy: EventLoopProxy<Event>) -> WebView {
-    // WebView2 WebView2 assigns the embedded HTML a generated URL. Allow only the initial
+fn create_view(window: &Window, proxy: EventLoopProxy<Event>) -> wry::Result<WebView> {
+    // WebView2 assigns the embedded HTML a generated URL. Allow only the initial
     // navigation to keep external pages from accessing PowerShell through IPC.
     let initial_load = Cell::new(true);
     let builder = WebViewBuilder::new()
@@ -76,9 +108,7 @@ pub fn create_view(window: &Window, proxy: EventLoopProxy<Event>) -> WebView {
     let builder = builder.with_ipc_handler(move |request| {
         let _ = proxy.send_event(Event::Ui(request.into_body()));
     });
-    builder
-        .build(window)
-        .expect(crate::locale::text("viewFailed"))
+    builder.build(window)
 }
 
 /// Capture the initial bounds on pointer down. Windows may still be applying

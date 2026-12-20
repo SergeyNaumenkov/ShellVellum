@@ -1,6 +1,11 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod locale;
 mod project;
 mod runner;
+mod settings;
+mod storage;
+mod themes;
 mod window;
 
 use project::Project;
@@ -19,6 +24,7 @@ enum Event {
 }
 
 struct App {
+    startup_error: Option<io::Error>,
     resize: Option<window::Resize>,
     runner: Option<runner::Runner>,
     generation: u64,
@@ -35,15 +41,19 @@ impl App {
     }
 
     fn run(&mut self, code: &str) -> io::Result<()> {
-        if self.runner.is_none() {
-            let proxy = self.proxy.clone();
-            let id = self.generation;
-            let dir = self.project.file.as_deref().and_then(Path::parent);
-            self.runner = Some(runner::Runner::start(dir, move |event, text| {
-                let _ = proxy.send_event(Event::Shell(id, event.into(), text.into()));
-            })?);
-        }
-        self.runner.as_ref().unwrap().run(code.into())
+        let runner = match &self.runner {
+            Some(runner) => runner,
+            None => {
+                let proxy = self.proxy.clone();
+                let id = self.generation;
+                let dir = self.project.file.as_deref().and_then(Path::parent);
+                self.runner
+                    .insert(runner::Runner::start(dir, move |event, text| {
+                        let _ = proxy.send_event(Event::Shell(id, event.into(), text.into()));
+                    })?)
+            }
+        };
+        runner.run(serde_json::from_str(code)?)
     }
 
     fn send(&self, event: &str, value: serde_json::Value) {
@@ -55,6 +65,11 @@ impl App {
         let Some(window) = &self.window else {
             return Ok(());
         };
+
+        /*
+           Open project from file
+               Or save project to file
+        */
         if command == "open" {
             match self.project.open(window)? {
                 Some(project) => self.send("opened", json!(project)),
@@ -76,16 +91,24 @@ impl ApplicationHandler<Event> for App {
         if self.window.is_some() {
             return;
         }
-        let window = window::create(event_loop);
-        self.webview = Some(window::create_view(&window, self.proxy.clone()));
-        self.window = Some(window);
+        match window::create(event_loop, self.proxy.clone()) {
+            Ok((window, view)) => {
+                self.webview = Some(view);
+                self.window = Some(window);
+            }
+            Err(error) => {
+                // resumed cannot return a Result. Propagate the failure after run_app exits.
+                self.startup_error = Some(error);
+                event_loop.exit();
+            }
+        }
     }
     fn user_event(&mut self, event_loop: &ActiveEventLoop, event: Event) {
         let message = match event {
             Event::Ui(message) => message,
             Event::Shell(id, event, text) => {
                 if id == self.generation {
-                    if event == "done" && text == "closed" {
+                    if event == "sessionLost" || (event == "done" && text == "closed") {
                         self.reset_shell();
                     }
                     self.send(&event, json!(text));
@@ -96,6 +119,13 @@ impl ApplicationHandler<Event> for App {
         let Some(w) = &self.window else { return };
         let (command, data) = message.split_once('\n').unwrap_or((&message, ""));
         match command {
+            "settings" => match settings::save_changes(data) {
+                Ok(language) => {
+                    locale::apply(language);
+                    self.send("settingsSaved", json!(language));
+                }
+                Err(error) => self.send("settingsError", json!(error.to_string())),
+            },
             "language" => {
                 if let Err(error) = locale::set(data) {
                     self.send("languageError", json!(error.to_string()));
@@ -112,6 +142,15 @@ impl ApplicationHandler<Event> for App {
                     self.reset_shell();
                     self.send("output", json!(err.to_string()));
                     self.send("done", json!("closed"));
+                }
+            }
+            "variables" => {
+                if let Some(runner) = &self.runner {
+                    if runner.variables(data).is_err() {
+                        self.send("variableError", json!(null));
+                    }
+                } else {
+                    self.send("variables", json!("[]"));
                 }
             }
             "stop" => self.reset_shell(),
@@ -142,17 +181,20 @@ impl ApplicationHandler<Event> for App {
     fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
         match event {
             WindowEvent::CloseRequested => self.send("close", json!(null)),
-            WindowEvent::Resized(_) => self.send(
-                "maximized",
-                json!(self.window.as_ref().unwrap().is_maximized()),
-            ),
+            WindowEvent::Resized(_) => {
+                if let Some(window) = &self.window {
+                    self.send("maximized", json!(window.is_maximized()));
+                }
+            }
             _ => {}
         }
     }
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    locale::initialize();
     let event_loop = EventLoop::<Event>::with_user_event().build()?;
     let mut app = App {
+        startup_error: None,
         resize: None,
         runner: None,
         generation: 0,
@@ -162,5 +204,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         project: Project::default(),
     };
     event_loop.run_app(&mut app)?;
+    if let Some(error) = app.startup_error {
+        // Release builds have no console and the WebView is unavailable.
+        rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title("Termnote")
+            .set_description(error.to_string())
+            .show();
+        return Err(error.into());
+    }
     Ok(())
 }

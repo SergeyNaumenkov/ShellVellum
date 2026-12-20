@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "nextExecution": 1,
+  "active": 1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Run a Python script\nEdit the Python source, then run the PowerShell command below it. Requires Python 3 on PATH. No additional packages are needed.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "snippet",
+      "name": "myScript",
+      "language": "Python",
+      "source": "import sys\n\nprint(\"Hello from Termnote!\")\nprint(sys.version)",
+      "collapsed": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$blocks.myScript | python -X utf8 -",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    }
+  ]
+}

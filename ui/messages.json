@@ -155,6 +155,7 @@
     "ru": "Выполняется…",
     "en": "Running…"
   },
+  "warning": {"ru":"Предупреждение","en":"Warning"},
   "ok": {
     "ru": "Готово",
     "en": "Done"
@@ -272,8 +273,8 @@
     "en": "Changes to “{name}” will be lost."
   },
   "keys": {
-    "ru": "Ctrl+N — новый проект\nCtrl+O — открыть\nCtrl+S — сохранить\nCtrl+Shift+S — сохранить как\nShift+Enter — запустить блок\nTab / Shift+Tab — изменить отступ\nEsc — отменить перетаскивание",
-    "en": "Ctrl+N — New project\nCtrl+O — Open\nCtrl+S — Save\nCtrl+Shift+S — Save as\nShift+Enter — Run block\nTab / Shift+Tab — Indent / outdent\nEsc — Cancel drag"
+    "ru": "Ctrl+N — новый проект\nCtrl+O — открыть\nCtrl+S — сохранить\nCtrl+Shift+S — сохранить как\nShift+Enter — запустить блок\nTab / Shift+Tab — изменить отступ\nEsc — отменить перетаскивание\nCtrl+B — показать или скрыть содержание\nCtrl+, — Настройки",
+    "en": "Ctrl+N — New project\nCtrl+O — Open\nCtrl+S — Save\nCtrl+Shift+S — Save as\nShift+Enter — Run block\nTab / Shift+Tab — Indent / outdent\nEsc — Cancel drag\nCtrl+B — Toggle outline\nCtrl+, — Settings"
   },
   "languageError": {
     "ru": "Не удалось сохранить язык интерфейса",
@@ -306,5 +307,154 @@
   "viewFailed": {
     "ru": "Не удалось создать WebView",
     "en": "Could not create WebView"
+  },
+  "snippet": {"en":"Source","ru":"Исходник"},
+  "addSnippet": {"en":"Add source block","ru":"Добавить исходник"},
+  "snippetName": {"en":"Source block name","ru":"Имя исходника"},
+  "snippetLanguage": {"en":"Source language","ru":"Язык исходника"},
+  "snippetCommand": {"en":"Insert a command below to run this source","ru":"Вставить ниже команду для запуска исходника"},
+  "snippetInvalid": {"en":"Use a unique name starting with a letter or underscore, followed by letters, digits or underscores.","ru":"Укажите уникальное имя из латинских букв, цифр и подчёркиваний. Начните с буквы или подчёркивания."},
+  "variables": {"en":"Variables","ru":"Переменные"},
+  "searchVariables": {"en":"Search variables","ru":"Поиск переменных"},
+  "noVariables": {"en":"Run a command that sets a variable, such as $n = 42.","ru":"Выполните команду с переменной, например $n = 42."},
+  "noVariablesFound": {"en":"No matches","ru":"Нет совпадений"},
+  "variableError": {"en":"Could not read or update variables. Check the value and type.","ru":"Не удалось прочитать или изменить переменные. Проверьте значение и тип."},
+  "variableLimit": {"en":"Preview limited to 100 variables.","ru":"Показано до 100 переменных."},
+  "editVariable": {"en":"Edit value","ru":"Изменить значение"},
+  "results": {"en":"Results","ru":"Результаты"},
+  "resultsEmpty": {"en":"Add a command to see its status and duration here.","ru":"Добавьте команду, чтобы увидеть её статус и время выполнения."},
+  "toggleResults": {"en":"Toggle results and variables","ru":"Показать / скрыть результаты и переменные"},
+  "hideResults": {"en":"Hide results","ru":"Скрыть результаты"},
+  "notRun": {"en":"Not run","ru":"Не запускался"},
+  "showResults": {"en":"Show results on startup","ru":"Показывать результаты при запуске"},
+  "outline": {
+    "en": "Outline",
+    "ru": "Содержание"
+  },
+  "toggleOutline": {
+    "en": "Toggle outline",
+    "ru": "Показать / скрыть содержание"
+  },
+  "hideOutline": {
+    "en": "Hide outline",
+    "ru": "Скрыть содержание"
+  },
+  "outlineEmpty": {
+    "en": "Add a block to start your outline.",
+    "ru": "Добавьте блок, чтобы он появился в содержании."
+  },
+  "elapsed": {
+    "en": "Elapsed time",
+    "ru": "Время выполнения"
+  },
+  "milliseconds": {
+    "en": "ms",
+    "ru": "мс"
+  },
+  "seconds": {
+    "en": "s",
+    "ru": "с"
+  },
+  "settings": {
+    "ru": "Настройки",
+    "en": "Settings"
+  },
+  "general": {
+    "ru": "Общие",
+    "en": "General"
+  },
+  "appearance": {
+    "ru": "Оформление",
+    "en": "Appearance"
+  },
+  "editor": {
+    "ru": "Редактор",
+    "en": "Editor"
+  },
+  "terminal": {
+    "ru": "Терминал",
+    "en": "Terminal"
+  },
+  "showOutline": {
+    "ru": "Открывать боковую панель при запуске",
+    "en": "Show outline on startup"
+  },
+  "theme": {"ru":"Тема","en":"Theme"},
+  "themeAccent": {"ru":"Цвет темы","en":"Theme accent"},
+  "accent": {
+    "ru": "Акцентный цвет",
+    "en": "Accent color"
+  },
+  "pageWidth": {
+    "ru": "Ширина документа",
+    "en": "Notebook width"
+  },
+  "compact": {
+    "ru": "Компактные блоки",
+    "en": "Compact blocks"
+  },
+  "editorFont": {
+    "ru": "Шрифт редактора",
+    "en": "Editor font"
+  },
+  "fontSize": {
+    "ru": "Размер шрифта",
+    "en": "Font size"
+  },
+  "tabSize": {
+    "ru": "Размер отступа",
+    "en": "Tab size"
+  },
+  "lineNumbers": {
+    "ru": "Номера строк",
+    "en": "Line numbers"
+  },
+  "wordWrap": {
+    "ru": "Перенос длинных строк",
+    "en": "Wrap long lines"
+  },
+  "autoClose": {
+    "ru": "Парные скобки и кавычки в PowerShell",
+    "en": "Close brackets and quotes in PowerShell"
+  },
+  "outputHeight": {
+    "ru": "Максимальная высота вывода",
+    "en": "Maximum output height"
+  },
+  "autoScroll": {
+    "ru": "Прокручивать вывод до конца",
+    "en": "Follow new output"
+  },
+  "showDuration": {
+    "ru": "Время выполнения команд",
+    "en": "Show execution time"
+  },
+  "resetAll": {
+    "ru": "Сбросить всё",
+    "en": "Reset all"
+  },
+  "savePreferences": {
+    "ru": "Сохранить",
+    "en": "Save settings"
+  },
+  "settingsError": {
+    "ru": "Не удалось сохранить настройки",
+    "en": "Could not save settings"
+  },
+  "generalInfo": {
+    "ru": "Настройки действуют для всех проектов на этом компьютере.",
+    "en": "These preferences apply to all your notebooks on this computer."
+  },
+  "appearanceInfo": {
+    "ru": "Выберите тему, цвет акцента и расположение блоков.",
+    "en": "Choose a theme, accent color and notebook layout."
+  },
+  "editorInfo": {
+    "ru": "Настройки ввода для команд и Markdown.",
+    "en": "Customize typing in PowerShell and Markdown blocks."
+  },
+  "terminalInfo": {
+    "ru": "Настройте отображение результатов команд.",
+    "en": "Choose how command results are displayed."
   }
 }

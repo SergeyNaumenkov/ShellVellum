@@ -1,5 +1,15 @@
 // Rust replies asynchronously. PowerShell output must leave file dialog state unchanged.
 window.receive = async (event, value) => {
+  if (event === 'variables') return receiveVariables(value)
+  if (event === 'variableError') return variableFailure()
+  if (event === 'sessionLost') {
+    resetVariables()
+    if (running) finish('closed')
+    return
+  }
+  if (event === 'settingsSaved') return finishSettings(value)
+  if (event === 'settingsError') return settingsFailure(value)
+  if (event === 'close' && settingsDialog.open) return cancelPreferences()
   if (event === 'languageError') return showDialog(t('languageError'), value)
   if (event === 'output') {
     if (running) {
@@ -38,4 +48,5 @@ window.receive = async (event, value) => {
   updateDirty()
 }
 
+applyPreferences(preferences)
 renderLanguage()

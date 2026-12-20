@@ -30,6 +30,7 @@ Desktop.ini
 
 # Local Termnote projects
 *.termnote.json
+!/build.termnote.json
 !examples/*.termnote.json
 
 # Dependencies

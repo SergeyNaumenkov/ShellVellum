@@ -1,0 +1,24 @@
+{
+  "name": "Termnote Light",
+  "scheme": "light",
+  "colors": {
+    "canvas": "#f3f5f8",
+    "panel": "#ffffff",
+    "raised": "#f8fafc",
+    "hover": "#e5eaf1",
+    "line": "#ccd4de",
+    "text": "#18222f",
+    "muted": "#536177",
+    "scroll": "#8896a8",
+    "accent": "#00715c",
+    "success": "#147842",
+    "warning": "#926100",
+    "error": "#c73243",
+    "blue": "#165db2",
+    "purple": "#7340a9",
+    "pink": "#b02964",
+    "orange": "#984400",
+    "green": "#3b7208",
+    "cyan": "#006872"
+  }
+}

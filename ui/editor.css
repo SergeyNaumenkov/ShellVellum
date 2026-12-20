@@ -5,17 +5,17 @@
 .cm-s-termnote.CodeMirror {
   height: auto;
   background: transparent;
-  color: #e6edf7;
+  color: var(--text);
   font:
-    14px/23px Consolas,
+    var(--editor-size, 14px) / 1.64 var(--editor-font, Consolas),
     monospace;
 }
 .cm-s-termnote .CodeMirror-gutters {
-  background: #191d25;
+  background: var(--raised);
   border: 0;
 }
 .cm-s-termnote .CodeMirror-linenumber {
-  color: #738296;
+  color: var(--muted);
   min-width: 24px;
   padding-right: 12px;
 }
@@ -23,35 +23,35 @@
   border-left: 2px solid var(--accent);
 }
 .cm-s-termnote .CodeMirror-selected {
-  background: #34495c;
+  background: var(--selection);
 }
 .cm-s-termnote .cm-keyword {
-  color: #c59afa;
+  color: var(--purple);
 }
 .cm-s-termnote .cm-builtin,
 .cm-s-termnote .cm-def {
-  color: #76ddcd;
+  color: var(--cyan);
 }
 .cm-s-termnote .cm-variable-2,
 .cm-s-termnote .cm-variable {
-  color: #84bef9;
+  color: var(--blue);
 }
 .cm-s-termnote .cm-string {
-  color: #b6df8e;
+  color: var(--green);
 }
 .cm-s-termnote .cm-number,
 .cm-s-termnote .cm-atom {
-  color: #f3bb76;
+  color: var(--orange);
 }
 .cm-s-termnote .cm-comment {
-  color: #8e9aac;
+  color: var(--muted);
   font-style: italic;
 }
 .cm-s-termnote .cm-operator {
-  color: #f497b7;
+  color: var(--pink);
 }
 .cm-s-termnote .cm-punctuation {
-  color: #b4c3e3;
+  color: var(--blue);
 }
 
 #cells article {
@@ -99,7 +99,7 @@
   line-height: 22px;
   padding: 2px 4px;
   cursor: grab;
-  color: #788597;
+  color: var(--muted);
   touch-action: none;
   user-select: none;
 }
@@ -153,5 +153,51 @@ article .index {
   }
   .bar {
     padding-right: 6px;
+  }
+}
+
+.snippet .bar {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.snippet select,
+.snippet-reference {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px;
+}
+.snippet-reference {
+  display: flex;
+  align-items: center;
+  font: 13px Consolas, monospace;
+  color: var(--muted);
+  min-width: 0;
+}
+.snippet-reference input {
+  width: 11ch;
+  min-width: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  border: none;
+  padding: 0;
+}
+.snippet-reference input[aria-invalid='true'] {
+  color: var(--error);
+  outline: 1px solid var(--error);
+}
+.snippet .bar .snippet-command {
+  color: var(--accent);
+  background: var(--tint);
+}
+@container (max-width: 540px) {
+  .add, .insert {
+    gap: 1px;
+  }
+  .add button, .insert button {
+    padding-inline: 4px;
+    font-size: 12px;
   }
 }

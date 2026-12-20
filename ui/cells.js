@@ -12,10 +12,13 @@ function refresh() {
 function activate(el) {
   list.querySelector('.active')?.classList.remove('active')
   el.classList.add('active')
+  highlightOutline(el)
 }
-function add(markdown, text = '', focus = true, editing = false, before = null) {
+function add(markdown, text = '', focus = true, editing = false, before = null, snippet = null) {
+  const command = !markdown && !snippet
   const el = byId('cell-template').content.firstElementChild.cloneNode(true)
-  el.className = markdown ? 'editing' : 'code'
+  el.className = snippet ? 'snippet' : markdown ? 'editing' : 'code'
+  el.snippet = snippet
   const bar = el.querySelector('.bar'),
     source = el.querySelector('.source'),
     preview = el.querySelector('.preview'),
@@ -24,7 +27,7 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
   const editor = createEditor(el, markdown, text, execute)
   el.editor = editor
   setupBlockTools(el, markdown)
-  if (!markdown) setupOutput(el)
+  if (command) setupOutput(el)
   bar.querySelector('.language').textContent = markdown ? 'Markdown' : 'PowerShell'
   const fold = document.createElement('button')
   fold.className = 'fold'
@@ -33,7 +36,7 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
   const summary = document.createElement('span')
   summary.className = 'summary'
   if (markdown) el.append(summary)
-  else bar.querySelector('.language').after(summary)
+  else if (command) bar.querySelector('.language').after(summary)
   el.setCollapsed = (collapsed) => {
     el.classList.toggle('collapsed', collapsed)
     fold.setAttribute('aria-expanded', String(!collapsed))
@@ -52,7 +55,8 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
   }
   run.innerHTML = icon(markdown ? 'check' : 'play')
   run.dataset.title = markdown ? 'preview' : 'run'
-  if (!markdown) {
+  if (snippet) setupSnippet(el)
+  if (command) {
     const chain = document.createElement('button')
     chain.className = 'chain'
     chain.innerHTML = icon('down') + '<span data-i18n="chain"></span>'
@@ -67,7 +71,7 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
       el.setRunNext(!el.runNext)
       updateDirty()
     }
-    bar.querySelector('.time').after(chain)
+    bar.querySelector('.duration').after(chain)
   }
   const actions = document.createElement('div')
   actions.className = 'row'
@@ -102,7 +106,9 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
     el.remove()
     refresh()
   })
-  function showResult(value, number, result) {
+  function showResult(value, number, result, durationMs) {
+    el.durationMs = durationMs
+    renderDuration(el, durationMs)
     const output = el.querySelector('.output') || document.createElement('pre')
     output.className = 'output'
     el.querySelector('.toggle-output').hidden = false
@@ -114,6 +120,7 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
   }
   el.showResult = showResult
   function execute() {
+    if (snippet) return
     if (markdown) {
       preview.replaceChildren()
       for (const line of (editor.getValue() || t('emptyMarkdown')).split('\n')) {
@@ -132,16 +139,19 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
     }
   }
   el.execute = execute
-  run.onclick = execute
+  if (!snippet) run.onclick = execute
   preview.ondblclick = edit
   el.onmousedown = () => activate(el)
   editor.on('change', () => {
-    if (!markdown) {
+    scheduleOutline()
+    if (command) {
       el.querySelector('.output')?.remove()
       el.querySelector('.toggle-output').hidden = true
       el.setOutputCollapsed(false)
       delete el.dataset.execution
       delete el.dataset.result
+      el.durationMs = undefined
+      renderDuration(el)
       bar.querySelector('.time').textContent = ''
       refresh()
     }
@@ -151,7 +161,8 @@ function add(markdown, text = '', focus = true, editing = false, before = null) 
     fold.title = t(el.classList.contains('collapsed') ? 'expand' : 'collapse')
     if (markdown) {
       if (!editor.getValue() && !preview.hidden) preview.firstChild.textContent = t('emptyMarkdown')
-    } else {
+    } else if (command) {
+      if (el.dataset.result !== 'running') renderDuration(el, el.durationMs)
       editor.setOption('screenReaderLabel', t('shellLabel'))
       el.setRunNext(el.runNext)
       el.setOutputCollapsed(el.outputCollapsed)

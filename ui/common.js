@@ -4,6 +4,14 @@ const post = (message) => window.ipc.postMessage(message)
 const logoUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(byId('brand').innerHTML)
 document.querySelectorAll('img.logo').forEach((image) => (image.src = logoUrl))
 const paths = {
+  settings:
+    'M10 3h4l.6 2.5 2 .9 2.2-1.2 2 3.6-2 1.7v3l2 1.7-2 3.6-2.2-1.2-2 .9L14 21h-4l-.6-2.5-2-.9-2.2 1.2-2-3.6 2-1.7v-3l-2-1.7 2-3.6 2.2 1.2 2-.9z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  general: 'M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z',
+  appearance: 'M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9zm0 0v18',
+  editor: 'M8 6l-6 6 6 6m8-12 6 6-6 6M14 4l-4 16',
+  terminal: 'M3 4h18v16H3z M6 9l3 3-3 3m6 0h5',
+  sidebar: 'M3 4h18v16H3z M9 4v16',
+  command: 'M4 6l6 6-6 6m9 0h7',
   open: 'M3 17V5h7l2 3h8v3M3 19l3-8h16l-3 8z',
   save: 'M4 3h12l5 5v13H4z M8 3v7h8V3M8 21v-7h9v7',
   minimize: 'M4 12h16',
@@ -41,4 +49,3 @@ function showDialog(title, message, discard = false) {
     modal.addEventListener('close', () => resolve(modal.returnValue === 'ok'), { once: true })
   })
 }
-

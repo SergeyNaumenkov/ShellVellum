@@ -1,4 +1,4 @@
-// JSON Project JSON stores source and output. Restoring a project never runs commands.
+// Project JSON stores source and output. Restoring a project never runs commands.
 let projectName = null
 const filename = document.querySelector('#filename')
 
@@ -7,6 +7,7 @@ function snapshot() {
   const blocks = cells.map((el) => {
     const source = el.editor.getValue()
     const collapsed = el.classList.contains('collapsed')
+    if (el.snippet) return { type: 'snippet', ...el.snippet, source, collapsed }
     if (!el.classList.contains('code')) {
       return { type: 'markdown', source, collapsed, editing: el.classList.contains('editing') }
     }
@@ -18,6 +19,7 @@ function snapshot() {
       runNext: el.runNext,
       outputCollapsed: el.outputCollapsed,
       execution: Number(el.dataset.execution) || null,
+      durationMs: el.durationMs,
       result: el.dataset.result === 'running' ? undefined : el.dataset.result,
       output: el.querySelector('.output')?.textContent ?? null,
     }
@@ -41,15 +43,27 @@ function parseSession(text) {
     data.nextExecution < 1
   )
     throw Error('session')
+  const names = new Set()
   for (const b of data.blocks) {
     if (typeof b?.source !== 'string') throw Error('source')
     if (b.collapsed !== undefined && typeof b.collapsed !== 'boolean') throw Error('collapsed')
+    if (b.type === 'snippet') {
+      if (!validSnippetName(b.name) || names.has(b.name.toLowerCase()) ||
+          typeof b.language !== 'string' || !Object.hasOwn(snippetLanguages, b.language)) throw Error('snippet')
+      names.add(b.name.toLowerCase())
+      continue
+    }
     if (b.type === 'markdown' && typeof b.editing === 'boolean') continue
     if (b.type !== 'code' || b.shell !== 'PowerShell') throw Error('type')
+    if (
+      b.durationMs !== undefined &&
+      (!Number.isSafeInteger(b.durationMs) || b.durationMs < 0 || b.execution === null)
+    )
+      throw Error('durationMs')
     if (b.outputCollapsed !== undefined && typeof b.outputCollapsed !== 'boolean')
       throw Error('outputCollapsed')
     if (b.runNext !== undefined && typeof b.runNext !== 'boolean') throw Error('runNext')
-    if (b.result !== undefined && !['ok', 'error', 'stopped', 'closed'].includes(b.result))
+    if (b.result !== undefined && !['ok', 'warning', 'error', 'stopped', 'closed'].includes(b.result))
       throw Error('status')
     if (b.execution === null && b.output === null && b.result === undefined) continue
     if (
@@ -66,12 +80,13 @@ function restore(data) {
   list.replaceChildren()
   counter = data.nextExecution
   for (const block of data.blocks) {
-    const el = add(block.type === 'markdown', block.source, false, block.editing)
+    const snippet = block.type === 'snippet' ? { name: block.name, language: block.language } : null
+    const el = add(block.type === 'markdown', block.source, false, block.editing, null, snippet)
     if (block.collapsed) el.setCollapsed(true)
     if (block.type === 'code' && block.runNext) el.setRunNext(true)
     if (block.type === 'code' && block.execution !== null)
-      el.showResult(block.output, block.execution, block.result)
-    if (block.outputCollapsed && block.execution != null) el.setOutputCollapsed(true)
+      el.showResult(block.output, block.execution, block.result, block.durationMs)
+    if (block.type === 'code' && block.outputCollapsed && block.execution != null) el.setOutputCollapsed(true)
   }
   if (data.active >= 0) activate(list.children[data.active])
   refresh()
@@ -97,6 +112,7 @@ function allowDiscard() {
   return !updateDirty() || showDialog(t('unsaved'), t('lost', { name: filename.textContent }), true)
 }
 function showProject(name, data) {
+  resetVariables()
   document.body.classList.remove('home')
   document.querySelector('header').style.display = ''
   lastStatus = 'ready'

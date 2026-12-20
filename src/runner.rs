@@ -5,15 +5,32 @@ use std::{
         process::CommandExt,
     },
     path::Path,
-    process::{Child, ChildStdout, Command, Stdio},
+    process::{ChildStdin, ChildStdout, Command, Stdio},
     sync::mpsc::{self, Sender},
     thread,
 };
 use windows_sys::Win32::System::JobObjects::*;
 
+#[derive(Debug, PartialEq, Eq)]
+enum Outcome {
+    Success,
+    Error,
+    Warning,
+}
+
+impl Outcome {
+    fn status(&self) -> &'static str {
+        match self {
+            Self::Success => "ok",
+            Self::Error => "error",
+            Self::Warning => "warning",
+        }
+    }
+}
+
 struct Shell {
     _job: Option<OwnedHandle>,
-    child: Child,
+    input: ChildStdin,
     output: BufReader<ChildStdout>,
     marker: String,
 }
@@ -50,7 +67,11 @@ impl Shell {
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
-                include_str!("runner.ps1"),
+                concat!(
+                    include_str!("variables.ps1"),
+                    "\n",
+                    include_str!("runner.ps1")
+                ),
             ])
             .creation_flags(0x08000000)
             .stdin(Stdio::piped())
@@ -63,16 +84,27 @@ impl Shell {
             let _ = child.kill();
             return Err(error);
         }
-        let output = BufReader::new(child.stdout.take().unwrap());
+        let (Some(input), Some(output)) = (child.stdin.take(), child.stdout.take()) else {
+            return Err(io::Error::other(crate::locale::text("startFailed")));
+        };
         Ok(Self {
             _job: Some(job),
-            child,
-            output,
+            input,
+            output: BufReader::new(output),
             marker: String::new(),
         })
     }
 
-    fn execute(&mut self, code: &str, mut emit: impl FnMut(&str)) -> io::Result<bool> {
+    #[cfg(test)]
+    fn execute(&mut self, code: &str, emit: impl FnMut(&str)) -> io::Result<Outcome> {
+        self.request(&serde_json::json!(code), emit)
+    }
+
+    fn request(
+        &mut self,
+        data: &serde_json::Value,
+        mut emit: impl FnMut(&str),
+    ) -> io::Result<Outcome> {
         if self.marker.is_empty() {
             self.output.read_line(&mut self.marker)?;
             self.marker = self.marker.trim().to_owned();
@@ -80,11 +112,7 @@ impl Shell {
                 return Err(io::Error::other(crate::locale::text("startFailed")));
             }
         }
-        writeln!(
-            self.child.stdin.as_mut().unwrap(),
-            "{}",
-            serde_json::json!(code)
-        )?;
+        writeln!(self.input, "{data}")?;
         let mut buf = Vec::new();
         loop {
             buf.clear();
@@ -104,16 +132,29 @@ impl Shell {
                 if !tail.is_empty() {
                     emit(tail)
                 }
-                return Ok(status == "0");
+                return match status {
+                    "0" => Ok(Outcome::Success),
+                    "1" => Ok(Outcome::Error),
+                    "2" => Ok(Outcome::Warning),
+                    _ => Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "Unknown shell status",
+                    )),
+                };
             }
             emit(&text);
         }
     }
 }
 
+enum Request {
+    Run(serde_json::Value),
+    Variables(serde_json::Value),
+}
+
 pub struct Runner {
     _job: Option<OwnedHandle>,
-    tx: Sender<String>,
+    tx: Sender<Request>,
 }
 impl Runner {
     pub fn start(
@@ -123,12 +164,28 @@ impl Runner {
         let mut shell = Shell::start(dir)?;
         // Keep only the UI's job handle so Stop can interrupt a blocked reader.
         let job = shell._job.take();
-        let (tx, rx) = mpsc::channel::<String>();
+        let (tx, rx) = mpsc::channel::<Request>();
         thread::spawn(move || {
-            for code in rx {
+            for request in rx {
+                // Inspection shares the command queue but never emits notebook output or done.
+                let code = match request {
+                    Request::Run(code) => code,
+                    Request::Variables(data) => {
+                        let mut reply = String::new();
+                        match shell.request(&data, |part| reply.push_str(part)) {
+                            Ok(Outcome::Success) => send("variables", &reply),
+                            Ok(_) => send("variableError", ""),
+                            Err(_) => {
+                                send("sessionLost", "");
+                                break;
+                            }
+                        }
+                        continue;
+                    }
+                };
                 let mut bytes = 0;
                 let mut lines = 0;
-                match shell.execute(&code, |s| {
+                match shell.request(&code, |s| {
                     if bytes >= 1024 * 1024 || lines >= 10000 {
                         return;
                     }
@@ -139,7 +196,7 @@ impl Runner {
                         send("output", crate::locale::text("limit"));
                     }
                 }) {
-                    Ok(ok) => send("done", if ok { "ok" } else { "error" }),
+                    Ok(outcome) => send("done", outcome.status()),
                     Err(e) => {
                         send("output", &e.to_string());
                         send("done", "closed");
@@ -150,9 +207,18 @@ impl Runner {
         });
         Ok(Self { _job: job, tx })
     }
-    pub fn run(&self, code: String) -> io::Result<()> {
+    pub fn run(&self, code: serde_json::Value) -> io::Result<()> {
+        self.enqueue(Request::Run(code))
+    }
+
+    pub fn variables(&self, data: &str) -> io::Result<()> {
+        let change: serde_json::Value = serde_json::from_str(data)?;
+        self.enqueue(Request::Variables(serde_json::json!({"change":change})))
+    }
+
+    fn enqueue(&self, request: Request) -> io::Result<()> {
         self.tx
-            .send(code)
+            .send(request)
             .map_err(|_| io::Error::other(crate::locale::text("sessionClosed")))
     }
 }
@@ -167,30 +233,163 @@ mod tests {
             let _ = tx.send((event.to_owned(), text.trim().to_owned()));
         })?;
         runner.run("'ready'; Start-Sleep -Seconds 30".into())?;
-        let receive = || rx.recv_timeout(std::time::Duration::from_secs(8)).unwrap();
-        assert_eq!(receive(), ("output".into(), "ready".into()));
+        let receive = || {
+            rx.recv_timeout(std::time::Duration::from_secs(8))
+                .map_err(io::Error::other)
+        };
+        assert_eq!(receive()?, ("output".into(), "ready".into()));
         drop(runner);
-        assert_eq!(receive().0, "output");
-        assert_eq!(receive(), ("done".into(), "closed".into()));
+        assert_eq!(receive()?.0, "output");
+        assert_eq!(receive()?, ("done".into(), "closed".into()));
         Ok(())
     }
     #[test]
     fn notebook() -> io::Result<()> {
         let dir = tempfile::tempdir()?;
         let mut shell = Shell::start(Some(dir.path()))?;
-        assert!(shell.execute("$n = 40\ncd ..", |_| {})?);
+        assert_eq!(shell.execute("$n = 40\ncd ..", |_| {})?, Outcome::Success);
         let mut text = String::new();
-        assert!(shell.execute("'Привет'; $n + 2; $pwd.Path", |s| text.push_str(s))?);
+        assert_eq!(
+            shell.execute("'Привет'; $n + 2; $pwd.Path", |s| text.push_str(s))?,
+            Outcome::Success
+        );
+        let parent = dir
+            .path()
+            .parent()
+            .ok_or_else(|| io::Error::other("Temporary directory has no parent"))?;
         assert!(
             text.contains("Привет")
                 && text.contains("42")
-                && text.contains(&*dir.path().parent().unwrap().to_string_lossy()),
+                && text.contains(&*parent.to_string_lossy()),
             "{text}"
         );
-        assert!(!shell.execute("throw 'oops'", |_| {})?);
-        assert!(!shell.execute("Write-Error 'oops'", |_| {})?);
-        assert!(!shell.execute("cmd.exe /c exit 7", |_| {})?);
-        assert!(shell.execute("$n", |_| {})?);
+        assert_eq!(shell.execute("throw 'oops'", |_| {})?, Outcome::Error);
+        assert_eq!(shell.execute("Write-Error 'oops'", |_| {})?, Outcome::Error);
+        assert_eq!(shell.execute("cmd.exe /c exit 7", |_| {})?, Outcome::Error);
+        assert_eq!(shell.execute("$n", |_| {})?, Outcome::Success);
+        Ok(())
+    }
+    #[test]
+    fn distinguish_native_stderr_from_failures() -> io::Result<()> {
+        let mut shell = Shell::start(None)?;
+        let mut output = String::new();
+        let notice = r#"cmd.exe /c "echo installed & echo.1>&2 & echo notice 1>&2 & echo update 1>&2 & exit /b 0""#;
+        assert_eq!(
+            shell.execute(notice, |s| output.push_str(s))?,
+            Outcome::Warning
+        );
+        for expected in ["installed", "notice", "update"] {
+            assert!(output.contains(expected), "{output}");
+        }
+        for metadata in [
+            "CategoryInfo",
+            "FullyQualifiedErrorId",
+            "NativeCommandError",
+            "System.Management.Automation.RemoteException",
+        ] {
+            assert!(!output.contains(metadata), "{output}");
+        }
+        assert_eq!(
+            shell.execute("Write-Warning 'check'", |_| {})?,
+            Outcome::Warning
+        );
+        assert_eq!(
+            shell.execute("Write-Warning 'check'; Write-Error 'bad'", |_| {})?,
+            Outcome::Error
+        );
+        output.clear();
+        assert_eq!(
+            shell.execute(r#"cmd.exe /c "echo failed 1>&2 & exit /b 7""#, |s| output
+                .push_str(s))?,
+            Outcome::Error
+        );
+        assert!(
+            output.contains("failed") && output.contains("Exit code: 7"),
+            "{output}"
+        );
+        assert_eq!(shell.execute("'clean'", |_| {})?, Outcome::Success);
+        Ok(())
+    }
+
+    #[test]
+    fn source_blocks_are_data_and_refresh_on_each_run() -> io::Result<()> {
+        let mut shell = Shell::start(None)?;
+        let mut text = String::new();
+        let data = serde_json::json!({
+            "code": "$blocks.myScript; $blocks.other",
+            "snippets": [
+                {"name":"myScript", "source":"print('hello')\nprint(42)"},
+                {"name":"other", "source":"throw 'not executed'"}
+            ]
+        });
+        assert_eq!(
+            shell.request(&data, |s| text.push_str(s))?,
+            Outcome::Success
+        );
+        assert_eq!(
+            text.lines().collect::<Vec<_>>(),
+            ["print('hello')", "print(42)", "throw 'not executed'"]
+        );
+        text.clear();
+        let data = serde_json::json!({"code":"$blocks.Count","snippets":[]});
+        assert_eq!(
+            shell.request(&data, |s| text.push_str(s))?,
+            Outcome::Success
+        );
+        assert_eq!(text.trim(), "0");
+        Ok(())
+    }
+
+    #[test]
+    fn inspect_and_edit_session() -> io::Result<()> {
+        let mut shell = Shell::start(None)?;
+        assert_eq!(
+            shell.execute(
+                "$n=42; $word='hello'; $xs=1,2; $obj=[pscustomobject]@{test=123}; $flag=$true",
+                |_| {}
+            )?,
+            Outcome::Success
+        );
+        let mut reply = String::new();
+        assert_eq!(
+            shell.request(&serde_json::json!({"change":null}), |s| reply.push_str(s))?,
+            Outcome::Success,
+            "{reply}"
+        );
+        let items: Vec<serde_json::Value> = serde_json::from_str(&reply)?;
+        assert_eq!(items.len(), 5, "{reply}");
+        assert!(
+            items
+                .iter()
+                .any(|v| v["name"] == "xs" && v["children"][1]["value"] == "2")
+        );
+        assert!(
+            items
+                .iter()
+                .any(|v| v["name"] == "obj" && v["children"][0]["value"] == "123")
+        );
+        for (name, kind, value, valid) in [
+            ("n", "Int32", "abc", false),
+            ("n", "Int32", "12", true),
+            ("word", "String", "$(42)", true),
+            ("flag", "Boolean", "false", true),
+        ] {
+            let change = serde_json::json!({"change":{"name":name,"type":kind,"value":value}});
+            assert_eq!(
+                shell.request(&change, |_| {})?,
+                if valid {
+                    Outcome::Success
+                } else {
+                    Outcome::Error
+                }
+            );
+        }
+        let mut text = String::new();
+        assert_eq!(
+            shell.execute("$n+1; $word; $flag", |s| text.push_str(s))?,
+            Outcome::Success
+        );
+        assert_eq!(text.lines().collect::<Vec<_>>(), ["13", "$(42)", "False"]);
         Ok(())
     }
 }

@@ -5,11 +5,7 @@ function createEditor(cell, markdown, text, execute) {
     value: text,
     mode: markdown ? null : 'powershell',
     theme: 'termnote',
-    lineNumbers: true,
-    lineWrapping: true,
-    indentUnit: 4,
-    tabSize: 4,
-    autoCloseBrackets: markdown ? false : { pairs: '()[]{}\'\'""', explode: '[]{}' },
+    ...editorOptions(markdown),
     screenReaderLabel: markdown ? 'Markdown' : t('shellLabel'),
     extraKeys: {
       Tab(cm) {
@@ -35,6 +31,7 @@ function createEditor(cell, markdown, text, execute) {
 function setupBlockTools(cell, markdown) {
   const insert = (isMarkdown) => add(isMarkdown, '', true, true, cell)
   cell.querySelector('.insert-code').onclick = () => insert(false)
+  cell.querySelector('.insert-snippet').onclick = () => addSnippet(cell)
   cell.querySelector('.insert-md').onclick = () => insert(true)
   cell.duplicate = () => {
     // Copy only the source. Keep the output and run chain with the original block.
@@ -44,6 +41,7 @@ function setupBlockTools(cell, markdown) {
       false,
       cell.classList.contains('editing'),
       cell.nextElementSibling,
+      cell.snippet ? { language: cell.snippet.language, name: nextSnippetName() } : null,
     )
     activate(copy)
     copy.scrollIntoView({ block: 'nearest' })

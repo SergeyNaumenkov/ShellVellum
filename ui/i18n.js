@@ -23,14 +23,17 @@ function renderLanguage() {
   if (!projectName) filename.textContent = t('untitled')
   byId('maximize').title = t(document.body.classList.contains('maximized') ? 'restore' : 'maximize')
   for (const cell of list.children) cell.translateControls()
+  renderVariables()
   renderExecution()
+  scheduleOutline()
   refresh()
   updateDirty()
 }
 
 for (const button of document.querySelectorAll('[data-locale]')) {
   button.onclick = () => {
-    document.documentElement.lang = button.dataset.locale
+    preferences.language = button.dataset.locale
+    document.documentElement.lang = preferences.language
     renderLanguage()
     post('language\n' + button.dataset.locale)
   }

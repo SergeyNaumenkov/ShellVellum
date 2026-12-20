@@ -4,16 +4,14 @@
 }
 
 :root {
-  color-scheme: dark;
-  --accent: #70e1bc;
-  --muted: #99a3b4;
-  --line: #2a303b;
+  --tint: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  --selection: color-mix(in srgb, var(--blue) 30%, var(--panel));
 }
 
 body {
   margin: 0;
-  background: #101217;
-  color: #ebedf4;
+  background: var(--canvas);
+  color: var(--text);
   font:
     14px 'Segoe UI',
     sans-serif;
@@ -37,8 +35,8 @@ select {
 
 button:hover,
 select:hover {
-  background: #ffffff0d;
-  color: white;
+  background: var(--hover);
+  color: var(--text);
 }
 
 button:focus-visible,
@@ -66,7 +64,7 @@ footer,
 
 header,
 footer {
-  background: #15181e;
+  background: var(--panel);
   padding: 0 24px;
 }
 
@@ -76,10 +74,13 @@ header {
   flex-shrink: 0;
 }
 
-.logo { width: 30px; height: 30px; }
+.logo {
+  width: 30px;
+  height: 30px;
+}
 .run {
   background: var(--accent);
-  color: #0e2820;
+  color: var(--on-accent);
   border-radius: 7px;
   display: grid;
   place-items: center;
@@ -88,18 +89,16 @@ header {
   padding: 0;
 }
 
-
-
 strong {
   font-size: 16px;
   letter-spacing: -0.4px;
 }
 
 .path {
-  border-left: 1px solid #343944;
+  border-left: 1px solid var(--line);
   padding-left: 20px;
   margin-left: 10px;
-  color: #c6cdd9;
+  color: var(--text);
   font-size: 13px;
 }
 
@@ -109,7 +108,7 @@ strong {
 
 #all {
   background: var(--accent);
-  color: #10251f;
+  color: var(--on-accent);
   font-weight: 600;
   padding: 8px 14px;
   font-size: 13px;
@@ -117,12 +116,12 @@ strong {
 
 #all:hover,
 .run:hover {
-  background: #a1f4d8;
-  color: #13241e;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 main {
-  width: min(860px, calc(100% - 112px));
+  width: min(var(--page-width, 860px), calc(100% - 112px));
   margin: 30px auto 90px;
 }
 
@@ -132,17 +131,19 @@ article {
 }
 
 .code,
+.snippet,
 .editing {
   border: 1px solid var(--line);
-  background: #191d25;
+  background: var(--raised);
   border-radius: 10px;
   overflow: visible;
 }
 
 .code.active,
+.snippet.active,
 .editing.active {
-  border-color: #54b89b;
-  box-shadow: 0 0 0 2px #70e1bc0c;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--tint);
 }
 
 .bar {
@@ -166,7 +167,7 @@ article {
   position: absolute;
   right: calc(100% + 13px);
   top: 16px;
-  color: #798396;
+  color: var(--muted);
   font:
     12px Consolas,
     monospace;
@@ -184,9 +185,9 @@ article {
     monospace;
   margin: 0;
   padding: 13px 18px;
-  background: #13161c;
+  background: var(--panel);
   border-top: 1px solid var(--line);
-  color: #b4bdcb;
+  color: var(--text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border-radius: 0 0 10px 10px;
@@ -218,7 +219,7 @@ h2 {
 }
 
 p {
-  color: #a5afbf;
+  color: var(--muted);
   line-height: 1.6;
 }
 
@@ -234,7 +235,7 @@ p {
   position: absolute;
   top: 0;
   right: 0;
-  background: #191d25;
+  background: var(--raised);
   border-radius: 6px;
   display: none;
 }
@@ -247,7 +248,7 @@ article:hover .actions,
 
 .add {
   justify-content: center;
-  color: #b5bfce;
+  color: var(--text);
   font-size: 13px;
   margin: 22px 0;
   gap: 5px;
@@ -273,7 +274,7 @@ footer {
 }
 
 .dot {
-  background: #ebbd74;
+  background: var(--warning);
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -334,8 +335,8 @@ body {
   position: fixed;
   inset: 0 0 auto;
   height: 36px;
-  background: #1e1e1e;
-  color: #b9b9b9;
+  background: var(--panel);
+  color: var(--muted);
   display: flex;
   align-items: center;
   padding-left: 12px;
@@ -360,8 +361,8 @@ summary {
 }
 summary:hover,
 details[open] summary {
-  background: #ffffff12;
-  color: white;
+  background: var(--hover);
+  color: var(--text);
 }
 details {
   position: relative;
@@ -369,13 +370,13 @@ details {
 .menu {
   position: absolute;
   top: 30px;
-  background: #252525;
-  border: 1px solid #424242;
+  background: var(--raised);
+  border: 1px solid var(--line);
   border-radius: 7px;
   padding: 5px;
   min-width: 225px;
   box-shadow: 0 6px 24px #0006;
-  color: #eee;
+  color: var(--text);
 }
 .menu button {
   width: 100%;
@@ -383,7 +384,7 @@ details {
 }
 kbd {
   font: 12px 'Segoe UI';
-  color: #aaa;
+  color: var(--muted);
 }
 #drag {
   flex: 1;
@@ -394,7 +395,7 @@ kbd {
   width: 46px;
   height: 100%;
   border-radius: 0;
-  color: #ddd;
+  color: var(--text);
 }
 #titlebar > button svg {
   width: 14px;
@@ -411,7 +412,7 @@ kbd {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ffbb69;
+  background: var(--warning);
 }
 .path {
   display: flex;
@@ -437,7 +438,7 @@ body:not(.home) #welcome {
   min-height: calc(100vh - 36px);
   display: grid;
   place-content: center;
-  background: radial-gradient(ellipse at 50% 30%, #162326, transparent 58%);
+  background: radial-gradient(ellipse at 50% 30%, var(--tint), transparent 58%);
   padding: 24px;
 }
 #welcome section {
@@ -460,14 +461,14 @@ body:not(.home) #welcome {
   padding: 17px 18px;
   gap: 14px;
   margin: 5px 0;
-  border: 1px solid #303842;
-  background: #191e26;
+  border: 1px solid var(--line);
+  background: var(--raised);
   border-radius: 10px;
   font-size: 15px;
 }
 #welcome button:hover {
   border-color: var(--accent);
-  background: #1b2b2b;
+  background: var(--tint);
 }
 #welcome button svg {
   color: var(--accent);
@@ -480,10 +481,10 @@ body:not(.home) #welcome {
 }
 dialog {
   width: min(410px, 90vw);
-  border: 1px solid #38404c;
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 23px;
-  background: #191d25;
+  background: var(--raised);
   color: inherit;
   box-shadow: 0 20px 70px #0008;
 }
@@ -502,12 +503,12 @@ dialog form {
   margin-top: 22px;
 }
 dialog button {
-  background: #292f39;
+  background: var(--hover);
   padding: 8px 15px;
 }
 dialog button.primary {
   background: var(--accent);
-  color: #10251f;
+  color: var(--on-accent);
   font-weight: 600;
 }
 dialog button.danger {
@@ -525,23 +526,24 @@ dialog button:hover {
   padding-top: 18vh;
 }
 .output {
-  max-height: 340px;
+  max-height: var(--output-height, 340px);
   overflow: auto;
 }
 #all.running {
-  background: #f69a96;
-  color: #331417;
+  background: var(--error);
+  color: var(--on-error);
 }
 .code[data-result='ok'] {
-  --result: #54d885;
+  --result: var(--success);
 }
+.code[data-result='warning'],
 .code[data-result='running'],
 .code[data-result='stopped'] {
-  --result: #efc456;
+  --result: var(--warning);
 }
 .code[data-result='error'],
 .code[data-result='closed'] {
-  --result: #ff7277;
+  --result: var(--error);
 }
 .code[data-result] {
   border-color: var(--result);
@@ -584,7 +586,7 @@ article .bar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #c6cdd9;
+  color: var(--text);
   font:
     13px/26px 'Segoe UI',
     sans-serif;
@@ -605,13 +607,13 @@ article .bar {
   padding: 10px 12px 10px 40px;
 }
 .bar button.chain {
-  border: 1px solid #394150;
+  border: 1px solid var(--line);
   font-size: 12px;
 }
 .bar button.chain[aria-pressed='true'] {
   color: var(--accent);
-  border-color: #40816e;
-  background: #203832;
+  border-color: var(--accent);
+  background: var(--tint);
 }
 @media (max-width: 760px) {
   .chain span {
@@ -706,20 +708,20 @@ body.maximized .edge {
 }
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-  background: #191919;
+  background: var(--canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: #5c5c5c;
-  border: 2px solid #191919;
+  background: var(--scroll);
+  border: 2px solid var(--canvas);
   border-radius: 8px;
   min-height: 26px;
   min-width: 26px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #777;
+  background: var(--scroll);
 }
 ::-webkit-scrollbar-thumb:active {
-  background: #929292;
+  background: var(--muted);
 }
 ::-webkit-scrollbar-button {
   display: none;
@@ -746,4 +748,3 @@ body.maximized .edge {
     width: 36px;
   }
 }
-

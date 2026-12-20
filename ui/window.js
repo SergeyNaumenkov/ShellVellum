@@ -12,7 +12,7 @@ document
   .querySelectorAll('[data-do]')
   .forEach((btn) => (btn.onclick = () => byId(btn.dataset.do).click()))
 function closeMenus(except) {
-  document.querySelectorAll('details[open]').forEach((menu) => {
+  document.querySelectorAll('#titlebar details[open]').forEach((menu) => {
     if (menu !== except) menu.open = false
   })
 }
@@ -21,6 +21,16 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('.menu')) closeMenus()
 })
 window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.code === 'Comma') {
+    e.preventDefault()
+    if (!e.repeat) byId('openSettings').click()
+    return
+  }
+  if (settingsDialog.open) {
+    if ((e.ctrlKey && ['KeyS', 'KeyO', 'KeyN', 'KeyR'].includes(e.code)) || e.key === 'F5')
+      e.preventDefault()
+    return
+  }
   if (e.key === 'Escape') closeMenus()
   if (e.key === 'F5' || (e.ctrlKey && e.code === 'KeyR')) e.preventDefault()
   if (!e.ctrlKey || !['KeyS', 'KeyO', 'KeyN'].includes(e.code)) return
