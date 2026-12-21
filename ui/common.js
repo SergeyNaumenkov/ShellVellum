@@ -27,9 +27,14 @@ const paths = {
   copy: 'M9 9h12v12H9z M15 6V3H3v12h3',
   trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   edit: 'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
+  condition: 'M6 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6M6 9v9m0-4h7a5 5 0 0 0 5-5V4m-4 4 4-4 4 4M3 16l3 4 3-4',
   prompt: 'M3 5h18v14H3z M7 12h5m4-3v6',
   check: 'M4 12l5 5L20 6',
 }
+function validIdentifier(name) {
+  return typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name)
+}
+
 function icon(name) {
   return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[name] + '"/></svg>'
 }

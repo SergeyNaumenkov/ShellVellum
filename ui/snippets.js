@@ -8,10 +8,6 @@ const snippetLanguages = {
   SQL: { mode: 'text/x-sql', command: (ref) => ref + ' | sqlite3 :memory:' },
 }
 
-function validSnippetName(name) {
-  return typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name)
-}
-
 function snippetNameTaken(name, except) {
   return Array.from(list.querySelectorAll('.snippet')).some(
     (cell) => cell !== except && cell.snippet.name.toLowerCase() === name.toLowerCase(),
@@ -63,7 +59,7 @@ function setupSnippet(cell) {
   }
   editor.setOption('screenReaderLabel', '$blocks.' + snippet.name)
   name.oninput = () => {
-    const valid = validSnippetName(name.value) && !snippetNameTaken(name.value, cell)
+    const valid = validIdentifier(name.value) && !snippetNameTaken(name.value, cell)
     name.setAttribute('aria-invalid', String(!valid))
     name.title = valid ? '' : t('snippetInvalid')
     if (valid) rename()

@@ -14,6 +14,55 @@ function activate(el) {
   el.classList.add('active')
   highlightOutline(el)
 }
+function setupFold(el, onChange) {
+  const fold = document.createElement('button')
+  fold.className = 'fold'
+  fold.innerHTML = icon('down')
+  el.prepend(fold)
+  el.setCollapsed = (collapsed) => {
+    el.classList.toggle('collapsed', collapsed)
+    fold.setAttribute('aria-expanded', String(!collapsed))
+    fold.title = collapsed ? t('expand') : t('collapse')
+    onChange?.(collapsed)
+  }
+  el.setCollapsed(false)
+  fold.onclick = () => {
+    el.setCollapsed(!el.classList.contains('collapsed'))
+    updateDirty()
+  }
+  return fold
+}
+
+function commandLabel(cell) {
+  return cell.commandName || cell.editor.getValue().trim().split('\n', 1)[0] || t('command')
+}
+
+function blockActions(el, bar, edit, editTitle = 'edit') {
+  const actions = document.createElement('div')
+  actions.className = 'row'
+  bar.append(actions)
+  function action(name, fn, title = name) {
+    const btn = document.createElement('button')
+    btn.dataset.title = btn.dataset.label = title
+    btn.innerHTML = icon(name)
+    btn.onclick = fn
+    actions.append(btn)
+  }
+  if (edit) action('edit', edit, editTitle)
+  action('copy', el.duplicate)
+  action('up', () => {
+    if (el.previousElementSibling) list.insertBefore(el, el.previousElementSibling)
+  })
+  action('down', () => {
+    if (el.nextElementSibling) list.insertBefore(el.nextElementSibling, el)
+  })
+  action('trash', () => {
+    el.remove()
+    refresh()
+  })
+  return actions
+}
+
 function add(markdown, text = '', focus = true, editing = false, before = null, snippet = null) {
   const command = !markdown && !snippet
   const el = byId('cell-template').content.firstElementChild.cloneNode(true)
@@ -27,32 +76,23 @@ function add(markdown, text = '', focus = true, editing = false, before = null, 
   const editor = createEditor(el, markdown, text, execute)
   el.editor = editor
   setupBlockTools(el, markdown)
-  if (command) setupOutput(el)
+  if (command) {
+    el.commandId = newCommandId()
+    setupOutput(el)
+  }
   bar.querySelector('.language').textContent = markdown ? 'Markdown' : 'PowerShell'
-  const fold = document.createElement('button')
-  fold.className = 'fold'
-  fold.innerHTML = icon('down')
-  el.prepend(fold)
   const summary = document.createElement('span')
   summary.className = 'summary'
   if (markdown) el.append(summary)
   else if (command) bar.querySelector('.language').after(summary)
-  el.setCollapsed = (collapsed) => {
-    el.classList.toggle('collapsed', collapsed)
-    fold.setAttribute('aria-expanded', String(!collapsed))
-    fold.title = collapsed ? t('expand') : t('collapse')
+  const fold = setupFold(el, (collapsed) => {
     if (collapsed) {
       const first = editor.getValue().trim().split('\n', 1)[0]
       summary.textContent = markdown
         ? first.replace(/^#{1,6}\s+/, '') || 'Markdown'
-        : first || 'PowerShell'
+        : el.commandName || first || 'PowerShell'
     } else if (preview.hidden) editor.refresh()
-  }
-  el.setCollapsed(false)
-  fold.onclick = () => {
-    el.setCollapsed(!el.classList.contains('collapsed'))
-    updateDirty()
-  }
+  })
   run.innerHTML = icon(markdown ? 'check' : 'play')
   run.dataset.title = markdown ? 'preview' : 'run'
   if (snippet) setupSnippet(el)
@@ -90,16 +130,29 @@ function add(markdown, text = '', focus = true, editing = false, before = null, 
       updateDirty()
     }
     chain.after(prompt)
+    setupCondition(el, prompt)
+    const heading = document.createElement('div')
+    heading.className = 'command-name'
+    heading.hidden = true
+    bar.after(heading)
+    el.setCommandName = (name) => {
+      el.commandName = name?.trim() || undefined
+      heading.textContent = el.commandName ?? ''
+      heading.hidden = !el.commandName
+      if (el.classList.contains('collapsed')) {
+        summary.textContent = el.commandName || editor.getValue().trim().split('\n', 1)[0] || 'PowerShell'
+      }
+    }
   }
-  const actions = document.createElement('div')
-  actions.className = 'row'
-  bar.append(actions)
-  function action(name, fn) {
-    const btn = document.createElement('button')
-    btn.dataset.title = name
-    btn.innerHTML = icon(name)
-    btn.onclick = fn
-    actions.append(btn)
+  const actions = blockActions(el, bar, markdown ? edit : command ? rename : null,
+    command ? 'renameCommand' : 'edit')
+  async function rename() {
+    const name = await askForText(t('renameCommand'), t('commandNameHint'),
+      t('applyInputSettings'), el.commandName, 100)
+    if (name === null) return
+    el.setCommandName(name)
+    scheduleOutline()
+    updateDirty()
   }
   function edit() {
     preview.hidden = true
@@ -112,18 +165,6 @@ function add(markdown, text = '', focus = true, editing = false, before = null, 
     editor.refresh()
     editor.focus()
   }
-  if (markdown) action('edit', edit)
-  action('copy', el.duplicate)
-  action('up', () => {
-    if (el.previousElementSibling) list.insertBefore(el, el.previousElementSibling)
-  })
-  action('down', () => {
-    if (el.nextElementSibling) list.insertBefore(el.nextElementSibling, el)
-  })
-  action('trash', () => {
-    el.remove()
-    refresh()
-  })
   function showResult(value, number, result, durationMs) {
     el.durationMs = durationMs
     renderDuration(el, durationMs)
@@ -160,19 +201,21 @@ function add(markdown, text = '', focus = true, editing = false, before = null, 
   if (!snippet) run.onclick = execute
   preview.ondblclick = edit
   el.onmousedown = () => activate(el)
+  el.clearResult = () => {
+    el.querySelector('.output')?.remove()
+    el.querySelector('.toggle-output').hidden = true
+    el.setOutputCollapsed(false)
+    delete el.dataset.execution
+    delete el.dataset.result
+    el.durationMs = undefined
+    renderDuration(el)
+    bar.querySelector('.time').textContent = ''
+    updateResult(el)
+    el.querySelector('.index').textContent = '[   ]'
+  }
   editor.on('change', () => {
     scheduleOutline()
-    if (command) {
-      el.querySelector('.output')?.remove()
-      el.querySelector('.toggle-output').hidden = true
-      el.setOutputCollapsed(false)
-      delete el.dataset.execution
-      delete el.dataset.result
-      el.durationMs = undefined
-      renderDuration(el)
-      bar.querySelector('.time').textContent = ''
-      refresh()
-    }
+    if (command) el.clearResult()
     updateDirty()
   })
   el.translateControls = () => {
@@ -184,7 +227,8 @@ function add(markdown, text = '', focus = true, editing = false, before = null, 
       editor.setOption('screenReaderLabel', t('shellLabel'))
       el.setRunNext(el.runNext)
       el.setOutputCollapsed(el.outputCollapsed)
-      if (el.dataset.execution)
+      el.renderCondition()
+      if (el.dataset.execution || el.dataset.result)
         bar.querySelector('.time').textContent = t(el.dataset.result || 'savedOutput')
     }
   }

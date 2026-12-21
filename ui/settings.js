@@ -44,6 +44,7 @@ function applyPreferences(next) {
     showResults(!floatingResults.matches && resultsDesktopOpen)
   }
   for (const cell of list.children) {
+    if (!cell.editor) continue
     const editor = cell.editor
     const options = editorOptions(cell.matches('.markdown, .editing'))
     editor.operation(() => {

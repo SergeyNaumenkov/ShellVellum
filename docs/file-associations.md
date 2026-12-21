@@ -1,7 +1,7 @@
 # Opening ShellVellum notebooks from Windows Explorer
 
 ShellVellum saves new notebooks with the `.shellVell` extension. They contain
-the same version 1 JSON as older notebooks. Use **Open** for either extension.
+JSON in version 1 or 2 of the notebook format. Use **Open** for either extension.
 **Save** keeps the current filename, and **Save As** lets you choose between
 a ShellVellum notebook and a JSON file.
 

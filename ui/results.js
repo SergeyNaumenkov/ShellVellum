@@ -21,7 +21,7 @@ scrollArea.addEventListener('pointerdown', () => {
   if (floatingResults.matches) showResults(false)
 })
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && floatingResults.matches && !settingsDialog.open && !modal.open)
+  if (event.key === 'Escape' && floatingResults.matches && !conditionDialog.open && !settingsDialog.open && !modal.open)
     showResults(false)
 })
 
@@ -68,7 +68,7 @@ function rebuildResults() {
   for (const cell of list.querySelectorAll('.code')) {
     cell.resultRow ??= makeResultRow(cell)
     const row = cell.resultRow
-    const command = cell.editor.getValue().trim().split('\n', 1)[0] || t('command')
+    const command = commandLabel(cell)
     row.command.textContent = command
     row.button.title = command
     updateResult(cell)

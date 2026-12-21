@@ -1,0 +1,53 @@
+.action-block {
+  border: 1px solid var(--line);
+  background: var(--raised);
+  border-radius: 10px;
+}
+.action-block.active {
+  border-color: var(--accent);
+}
+.action-block .source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+.action-pair {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  max-width: 100%;
+}
+.action-pair button {
+  overflow-wrap: anywhere;
+}
+.action-run {
+  color: var(--accent);
+  background: var(--tint);
+}
+.action-add {
+  color: var(--muted);
+}
+#actionEditor label {
+  flex: 0 0 100%;
+}
+#actionEditor :is(select, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--text);
+}
+@container (max-width: 540px) {
+  .insert {
+    align-content: center;
+    align-items: center;
+    gap: 0;
+  }
+  .insert button {
+    padding: 2px 3px;
+  }
+}

@@ -16,6 +16,7 @@ enum Outcome {
     Success,
     Error,
     Warning,
+    Skipped,
 }
 
 impl Outcome {
@@ -24,6 +25,7 @@ impl Outcome {
             Self::Success => "ok",
             Self::Error => "error",
             Self::Warning => "warning",
+            Self::Skipped => "skipped",
         }
     }
 }
@@ -136,6 +138,7 @@ impl Shell {
                     "0" => Ok(Outcome::Success),
                     "1" => Ok(Outcome::Error),
                     "2" => Ok(Outcome::Warning),
+                    "3" => Ok(Outcome::Skipped),
                     _ => Err(io::Error::new(
                         io::ErrorKind::InvalidData,
                         "Unknown shell status",
@@ -356,6 +359,66 @@ mod tests {
             );
             assert_eq!(output.trim_end(), format!("[{answer}]"));
         }
+        Ok(())
+    }
+
+    #[test]
+    fn conditions_use_live_values_and_never_execute_the_command() -> io::Result<()> {
+        let mut shell = Shell::start(None)?;
+        assert_eq!(shell.execute("$n = 42", |_| {})?, Outcome::Success);
+        for (expression, expected) in [
+            ("$n -eq 42 -and $forms.deploy.verbose", Outcome::Success),
+            ("$forms.deploy.verbose -eq $false", Outcome::Skipped),
+            ("$false", Outcome::Skipped),
+            ("'false'", Outcome::Error),
+            ("throw 'bad condition'", Outcome::Error),
+            ("$n -eq", Outcome::Error),
+        ] {
+            let request = serde_json::json!({
+                "code": "throw 'body must not run'",
+                "condition": expression,
+                "forms": [{"name":"deploy","fields":[{"key":"verbose","value":true}]}],
+                "snippets": []
+            });
+            let mut output = String::new();
+            let result = shell.request(&request, |s| output.push_str(s))?;
+            assert_eq!(result, expected, "{expression}: {output}");
+            assert!(!output.contains("body must not run"));
+            assert_eq!(output.is_empty(), result != Outcome::Error);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn forms_preserve_types_and_refresh_between_commands() -> io::Result<()> {
+        let mut shell = Shell::start(None)?;
+        let mut request = serde_json::json!({
+            "code": "$forms.deploy.server; $forms.deploy.port + 1; $forms.deploy.verbose -is [bool]; $forms.deploy.verbose; $forms.deploy.env",
+            "forms": [{"name":"deploy","fields":[
+                {"key":"server","value":"$(throw 'literal')"},
+                {"key":"port","value":8080},
+                {"key":"verbose","value":false},
+                {"key":"env","value":"Local"}
+            ]}],
+            "snippets": []
+        });
+        let mut output = String::new();
+        assert_eq!(
+            shell.request(&request, |s| output.push_str(s))?,
+            Outcome::Success
+        );
+        assert_eq!(
+            output.lines().collect::<Vec<_>>(),
+            ["$(throw 'literal')", "8081", "True", "False", "Local"]
+        );
+        request["forms"] = serde_json::json!([]);
+        request["code"] = serde_json::json!("$forms.ContainsKey('deploy')");
+        output.clear();
+        assert_eq!(
+            shell.request(&request, |s| output.push_str(s))?,
+            Outcome::Success
+        );
+        assert_eq!(output.trim(), "False");
         Ok(())
     }
 

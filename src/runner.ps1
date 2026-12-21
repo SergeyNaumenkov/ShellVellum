@@ -3,6 +3,7 @@ $OutputEncoding = [Console]::OutputEncoding
 $ProgressPreference = 'SilentlyContinue'
 $svMarker = [guid]::NewGuid().ToString()
 $svOwnBlocks = $false
+$svOwnForms = $false
 $svInitialNames = @(Get-Variable -Name * | ForEach-Object { $_.Name })
 [Console]::WriteLine($svMarker)
 while ($null -ne ($svLine = [Console]::ReadLine())) {
@@ -22,6 +23,32 @@ while ($null -ne ($svLine = [Console]::ReadLine())) {
                     $blocks[$svSnippet.name] = $svSnippet.source
                 }
                 $svOwnBlocks = $true
+            }
+            # Keep JSON types intact. Never interpolate form values into script source.
+            if ($svSource.forms.Count -gt 0 -or $svOwnForms) {
+                $forms = @{}
+                foreach ($svForm in $svSource.forms) {
+                    $forms[$svForm.name] = @{}
+                    foreach ($svField in $svForm.fields) {
+                        $forms[$svForm.name][$svField.key] = $svField.value
+                    }
+                }
+                $svOwnForms = $true
+            }
+            # Evaluate once in a child scope, before asking for input. A check
+            # never executes the command body, even if both arrive together.
+            if ($null -ne $svSource.condition) {
+                $global:LASTEXITCODE = 0
+                $svMatch = & {
+                    $ErrorActionPreference = 'Stop'
+                    & ([scriptblock]::Create($svSource.condition))
+                }
+                if ($svMatch -isnot [bool] -or $global:LASTEXITCODE -ne 0) {
+                    throw 'Run condition must return one Boolean ($true or $false).'
+                }
+                if ($svMatch) { [Console]::WriteLine($svMarker + '0') }
+                else { [Console]::WriteLine($svMarker + '3') }
+                continue
             }
             $svSource = $svSource.code
         } elseif ($svSource -isnot [string]) {

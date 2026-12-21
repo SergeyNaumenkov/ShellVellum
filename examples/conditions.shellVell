@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "nextExecution": 1,
+  "active": 1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Test a release pipeline\nChoose Run all. Toggle Simulate failure or Show details and run again. This example only prints messages.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "form",
+      "name": "build",
+      "fields": [
+        {
+          "type": "checkbox",
+          "key": "fail",
+          "label": "Simulate failure",
+          "value": false
+        },
+        {
+          "type": "checkbox",
+          "key": "details",
+          "label": "Show details",
+          "value": true
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "if ($forms.build.fail) { throw \"Simulated build failure\" }\n\"Build passed\"",
+      "collapsed": false,
+      "runNext": true,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "\"Ready for packaging\"",
+      "condition": {
+        "mode": "success"
+      },
+      "collapsed": false,
+      "runNext": true,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "\"The build failed. Check the log.\"",
+      "condition": {
+        "mode": "failure"
+      },
+      "collapsed": false,
+      "runNext": true,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "\"Detailed report enabled\"",
+      "condition": {
+        "mode": "expression",
+        "expression": "$forms.build.details"
+      },
+      "collapsed": false,
+      "runNext": true,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "\"Finished the demo\"",
+      "condition": {
+        "mode": "always"
+      },
+      "collapsed": false,
+      "runNext": false,
+      "execution": null,
+      "output": null
+    }
+  ]
+}

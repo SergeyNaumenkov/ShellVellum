@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "nextExecution": 1,
+  "active": 1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Preview a deployment\nChange the fields and run the command below. This example only prints your settings.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "form",
+      "name": "deploy",
+      "fields": [
+        {
+          "key": "server",
+          "label": "Server",
+          "type": "text",
+          "value": "localhost"
+        },
+        {
+          "key": "port",
+          "label": "Port",
+          "type": "number",
+          "value": 8080
+        },
+        {
+          "key": "environment",
+          "label": "Environment",
+          "type": "select",
+          "options": [
+            "Development",
+            "Staging",
+            "Production"
+          ],
+          "value": "Development"
+        },
+        {
+          "key": "verbose",
+          "label": "Verbose logging",
+          "type": "checkbox",
+          "value": true
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$config = $forms.deploy\n\"Target: $($config.server):$($config.port)\"\nif ($config.verbose) {\n    \"Environment: $($config.environment)\"\n}",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    }
+  ]
+}

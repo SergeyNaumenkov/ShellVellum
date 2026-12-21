@@ -132,6 +132,7 @@ article {
 
 .code,
 .snippet,
+.form-block,
 .editing {
   border: 1px solid var(--line);
   background: var(--raised);
@@ -141,6 +142,7 @@ article {
 
 .code.active,
 .snippet.active,
+.form-block.active,
 .editing.active {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--tint);
@@ -791,4 +793,14 @@ body.maximized .edge {
   #titlebar > button {
     width: 36px;
   }
+}
+
+.command-name {
+  padding: 0 16px 8px 40px;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.collapsed .command-name {
+  display: none;
 }

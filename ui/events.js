@@ -10,6 +10,9 @@ window.receive = async (event, value) => {
   }
   if (event === 'settingsSaved') return finishSettings(value)
   if (event === 'settingsError') return settingsFailure(value)
+  if (event === 'close' && conditionDialog.open) return conditionDialog.close()
+  if (event === 'close' && actionDialog.open) return actionDialog.close()
+  if (event === 'close' && formDialog.open) return formDialog.close()
   if (event === 'close' && settingsDialog.open) return cancelPreferences()
   if (event === 'languageError') return showDialog(t('languageError'), value)
   if (event === 'output') {

@@ -19,7 +19,7 @@ function refreshWorkspace() {
   // CodeMirror needs to measure wrapped lines after the workspace changes width.
   requestAnimationFrame(() => {
     for (const cell of list.children) {
-      if (cell.querySelector('.source').offsetWidth) cell.editor.refresh()
+      if (cell.editor && cell.querySelector('.source').offsetWidth) cell.editor.refresh()
     }
   })
 }
@@ -32,7 +32,7 @@ byId('workspace').addEventListener('pointerdown', () => {
 window.addEventListener(
   'keydown',
   (event) => {
-    if (settingsDialog.open || modal.open || document.body.classList.contains('home')) return
+    if (actionDialog.open || conditionDialog.open || formDialog.open || settingsDialog.open || modal.open || document.body.classList.contains('home')) return
     if (event.ctrlKey && event.code === 'KeyB') {
       event.preventDefault()
       if (!event.repeat) byId('toggleOutline').click()
@@ -93,7 +93,9 @@ function outlineItem(cell, text, level, line = 0) {
   const label = document.createElement('span')
   label.textContent = text
   button.title = text
-  if (cell.snippet) button.innerHTML = icon('editor')
+  if (cell.actionItems) button.innerHTML = icon('play')
+  else if (cell.formData) button.innerHTML = icon('general')
+  else if (cell.snippet) button.innerHTML = icon('editor')
   else if (cell.classList.contains('code')) button.innerHTML = icon('command')
   else {
     const prefix = document.createElement('b')
@@ -111,6 +113,14 @@ function rebuildOutline() {
   let depth = 0
   for (const cell of list.children) {
     cell.outlineEntries = []
+    if (cell.actionItems) {
+      items.append(outlineItem(cell, t('actions'), depth + 1))
+      continue
+    }
+    if (cell.formData) {
+      items.append(outlineItem(cell, '$forms.' + cell.formData.name, depth + 1))
+      continue
+    }
     if (cell.snippet) {
       items.append(outlineItem(cell, cell.snippet.name, depth + 1))
       continue
@@ -118,7 +128,7 @@ function rebuildOutline() {
     const source = cell.editor.getValue()
     const first = source.trim().split('\n', 1)[0]
     if (cell.classList.contains('code')) {
-      items.append(outlineItem(cell, first || t('command'), depth + 1))
+      items.append(outlineItem(cell, commandLabel(cell), depth + 1))
       continue
     }
     let hasHeading = false

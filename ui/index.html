@@ -14,6 +14,53 @@
       <button value="cancel" id="cancel"><span data-i18n="cancel"></span></button>
    </form>
 </dialog>
+<dialog id="conditionDialog" aria-labelledby="conditionTitle">
+  <h2 id="conditionTitle" data-i18n="runCondition"></h2>
+  <form id="conditionEditor">
+    <select id="conditionMode" aria-labelledby="conditionTitle"></select>
+    <p id="conditionHelp"></p>
+    <textarea id="conditionExpression" rows="3" maxlength="2048" spellcheck="false"
+      placeholder="$forms.deploy.environment -eq 'Production'" data-label="conditionExpression"></textarea>
+    <button type="button" id="cancelCondition" data-i18n="cancel"></button>
+    <button class="primary" data-i18n="applyInputSettings"></button>
+  </form>
+</dialog>
+<dialog id="actionDialog" aria-labelledby="actionTitle">
+  <h2 id="actionTitle" data-i18n="actionSettings"></h2>
+  <form id="actionEditor">
+    <label><span data-i18n="actionLabel"></span><input id="actionLabel" required maxlength="80"></label>
+    <label><span data-i18n="actionTarget"></span><select id="actionTarget" required></select></label>
+    <label class="row"><input id="actionConfirm" type="checkbox"><span data-i18n="actionConfirm"></span></label>
+    <button type="button" class="danger" id="removeAction" data-i18n="trash"></button>
+    <button type="button" id="cancelAction" data-i18n="cancel"></button>
+    <button class="primary" data-i18n="applyInputSettings"></button>
+  </form>
+</dialog>
+<dialog id="formDialog" aria-labelledby="formTitle">
+  <form id="formDesigner" autocomplete="off">
+    <h2 id="formTitle" data-i18n="formSettings"></h2>
+    <label><span data-i18n="formName"></span>
+      <div class="form-name"><code>$forms.</code><input id="formName" required maxlength="64"></div>
+    </label>
+    <div id="fieldRows"></div>
+    <button type="button" id="addField" data-icon="plus" data-title="addField"><span data-i18n="addField"></span></button>
+    <div id="formHint" data-i18n="formHint"></div>
+    <div id="formError" role="alert"></div>
+    <div class="row"><i class="spacer"></i>
+      <button type="button" id="cancelForm" data-i18n="cancel"></button>
+      <button class="primary" type="submit" data-i18n="applyInputSettings"></button>
+    </div>
+  </form>
+</dialog>
+<template id="fieldTemplate">
+  <div class="field-row">
+    <label><span data-i18n="fieldKey"></span><input class="field-key" required maxlength="64"></label>
+    <label><span data-i18n="fieldLabel"></span><input class="field-label" maxlength="80"></label>
+    <label><span data-i18n="fieldType"></span><select class="field-type"></select></label>
+    <button type="button" data-title="trash" data-label="trash" data-icon="trash"></button>
+    <label class="field-options"><span data-i18n="fieldOptions"></span><input></label>
+  </div>
+</template>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <div class="settings-top row">
     <strong id="settingsTitle" data-i18n="settings"></strong>
@@ -57,6 +104,8 @@
    <details class="projectMenu"><summary><span data-i18n="editMenu"></span></summary><div class="menu">
       <button data-do="code"><span data-i18n="addCode"></span></button>
       <button data-do="snippet"><span data-i18n="addSnippet"></span></button>
+      <button data-do="addActions"><span data-i18n="actions"></span></button>
+      <button data-do="addForm"><span data-i18n="addForm"></span></button>
       <button data-do="md"><span data-i18n="addMarkdown"></span></button>
    </div></details>
    <details class="projectMenu"><summary><span data-i18n="view"></span></summary><div class="menu">
@@ -103,7 +152,9 @@
    <section id="cells"></section>
    <div class="row add"><button id="code" data-icon="plus"><span data-i18n="command"></span></button><button id="md"
          data-icon="plus">Markdown</button>
-      <button id="snippet" data-icon="plus"><span data-i18n="snippet"></span></button></div>
+      <button id="snippet" data-icon="plus"><span data-i18n="snippet"></span></button>
+      <button id="addForm" data-icon="plus"><span data-i18n="form"></span></button>
+      <button id="addActions" data-icon="plus"><span data-i18n="actions"></span></button></div>
 </main></div>
 <aside id="results" aria-labelledby="resultsTitle" hidden>
   <div class="row">
@@ -136,6 +187,8 @@
     <div class="insert">
       <button class="insert-code"><span data-i18n="insertCode"></span></button>
       <button class="insert-md">+ Markdown</button>
+      <button class="insert-actions">+ <span data-i18n="actions"></span></button>
+      <button class="insert-form">+ <span data-i18n="form"></span></button>
       <button class="insert-snippet">+ <span data-i18n="snippet"></span></button>
     </div>
     <button class="grip" data-title="drag" data-label="drag">⠿</button>

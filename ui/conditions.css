@@ -1,0 +1,52 @@
+#conditionDialog {
+  width: min(460px, 94vw);
+}
+#conditionTitle {
+  margin: 0;
+  font-size: 18px;
+}
+#conditionEditor :is(select, textarea) {
+  width: 100%;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  padding: 9px;
+  border-radius: 6px;
+}
+#conditionExpression {
+  resize: vertical;
+  font: 14px/1.5 var(--editor-font, Consolas), monospace;
+}
+#conditionHelp {
+  width: 100%;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bar .condition-button {
+  border: 1px solid var(--line);
+}
+.bar button.condition-button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.condition-summary {
+  display: block;
+  max-width: calc(100% - 32px);
+  margin: 0 16px 10px;
+  padding: 5px 9px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.45 var(--editor-font, Consolas), monospace;
+  color: var(--accent);
+  background: var(--tint);
+}
+.code[data-result='skipped'] {
+  --result: var(--muted);
+}
+.code .bar {
+  flex-wrap: wrap;
+}

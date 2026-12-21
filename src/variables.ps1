@@ -22,7 +22,7 @@ function Invoke-ShellVellumVariables($Change) {
     foreach ($entry in (Get-Variable -Scope 1)) {
         $name = $entry.Name
         if ($svInitialNames -contains $name -or $name -in @(
-            'svSnippet','svInitialNames','svLine','svFailed','svWarning','svSource','svBlock','LASTEXITCODE',
+            'svMatch','svField','svForm','svSnippet','svInitialNames','svLine','svFailed','svWarning','svSource','svBlock','LASTEXITCODE',
             'args','input','this','PSItem','_','Matches','foreach','switch','StackTrace'
         )) { continue }
         if ($items.Count -ge 100) { break }

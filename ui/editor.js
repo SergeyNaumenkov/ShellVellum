@@ -18,9 +18,10 @@ function createEditor(cell, markdown, text, execute) {
         const next = cell.nextElementSibling
         if (!next || running) return
         activate(next)
-        if (next.classList.contains('collapsed') || next.classList.contains('markdown')) {
+        if (next.matches('.collapsed, .markdown')) {
           next.querySelector('.fold').focus()
-        } else next.editor.focus()
+        } else if (next.formData || next.actionItems) next.querySelector('.source input, .source select, .source button').focus()
+        else next.editor.focus()
       },
     },
   })
@@ -30,10 +31,22 @@ function createEditor(cell, markdown, text, execute) {
 
 function setupBlockTools(cell, markdown) {
   const insert = (isMarkdown) => add(isMarkdown, '', true, true, cell)
+  cell.querySelector('.insert-actions').onclick = () => addActionsBlock([], cell, true)
+  cell.querySelector('.insert-form').onclick = () => designForm(null, cell)
   cell.querySelector('.insert-code').onclick = () => insert(false)
   cell.querySelector('.insert-snippet').onclick = () => addSnippet(cell)
   cell.querySelector('.insert-md').onclick = () => insert(true)
   cell.duplicate = () => {
+    if (cell.actionItems) {
+      addActionsBlock(structuredClone(cell.actionItems), cell.nextElementSibling, true)
+      return
+    }
+    if (cell.formData) {
+      const copy = structuredClone(cell.formData)
+      copy.name = nextFormName(copy.name)
+      addFormBlock(copy, cell.nextElementSibling, true)
+      return
+    }
     // Keep the output and run chain with the original block.
     const copy = add(
       markdown,
@@ -43,7 +56,9 @@ function setupBlockTools(cell, markdown) {
       cell.nextElementSibling,
       cell.snippet ? { language: cell.snippet.language, name: nextSnippetName() } : null,
     )
+    copy.setCommandName?.(cell.commandName)
     copy.setInputPrompt?.(cell.inputPrompt)
+    copy.setCondition?.(cell.condition)
     activate(copy)
     copy.scrollIntoView({ block: 'nearest' })
   }

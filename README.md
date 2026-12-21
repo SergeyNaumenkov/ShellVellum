@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">ShellVellum</h1>
 <p align="center">
-  A Windows notebook for PowerShell and Markdown<br>
+  A Windows notebook for PowerShell, forms and reusable automation<br>
   <a href="https://github.com/SergeyNaumenkov/termnote/releases/latest">Download</a> ·
   <a href="#run-from-source">Build</a> ·
   <a href="#example-notebooks">Examples</a> ·
@@ -16,7 +16,7 @@ Write instructions in Markdown, run PowerShell commands one block at a time, and
 
 All command blocks in a project share one PowerShell session. Define a variable in one block, use it in another, and rerun either block as you work.
 
-![ShellVellum Dark showing a reading plan, two PowerShell commands and the live Variables sidebar](docs/screenshots/getting-started.png)
+![Disk Space Explorer with a folder form, action buttons and execution results](docs/screenshots/actions.png)
 
 ## Run from source
 
@@ -28,7 +28,7 @@ Download the Windows executable from [GitHub Releases](https://github.com/Sergey
 
 1. Clone this repository or download and extract its source ZIP.
 2. Launch the downloaded ShellVellum executable from outside the source tree.
-3. Press **Ctrl+O** and open [build.shellvellum.json](build.shellvellum.json) in the repository root, next to `Cargo.toml`.
+3. Press **Ctrl+O** and open [build.shellvellum.shellVell](build.shellvellum.shellVell) in the repository root, next to `Cargo.toml`.
 4. Review the commands and click **Run all**. ShellVellum checks the toolchain and formatting, runs Clippy and the tests, then builds the release executable. If a step fails, the notebook stops at that block.
 
 The new executable is `target\release\shellvellum.exe` by default. Close the notebook without saving to keep the checked-in copy free of local build logs.
@@ -103,18 +103,12 @@ If the file contains malformed JSON or is not a JSON object, ShellVellum saves a
 
 ## Example notebooks
 
-Open any example with **Ctrl+O**. The first two use built-in PowerShell commands. The Python example requires Python 3 on PATH. They do not modify any files.
+Open a notebook with **Ctrl+O** and review its commands before running it.
 
-- [Getting started](examples/getting-started.shellvellum.json) — Calculate a reading goal across three blocks, then change one variable and rerun the calculation.
-- [Analyze a build log](examples/build-log.shellvellum.json) — Parse sample build events, count warnings and errors, and filter the report by severity.
-- [Named Python source](examples/python-source.shellvellum.json) — Edit a Python script and run it from a separate command block.
-
-<details>
-<summary>Screenshot of the build log notebook</summary>
-
-![The build log notebook chains three commands, groups events by severity, and displays the two errors in a table.](docs/screenshots/build-log.png)
-
-</details>
+- [Disk Space Explorer](examples/disk.space.explorer.shellVell) — Scan a folder, list the largest files and break down disk usage by folder.
+- [Release Readiness Report](examples/Release.Readiness.Report.shellVell) — Check the current Git branch and working tree before a release.
+- [Forms](examples/forms.shellVell) — Preview deployment settings without connecting to a server.
+- [Run conditions](examples/conditions.shellVell) — Simulate a build failure and compare the success, failure and cleanup paths.
 
 ## Your first notebook
 
@@ -166,6 +160,22 @@ Edits preserve the original type and affect the live session only. Rerunning an 
 
 The inspector shows up to 100 user variables. Expand one-dimensional arrays, hashtables and custom object note properties to preview up to 20 entries each (200 total). Previews truncate long strings. Editing supports short single-line strings, Boolean, Int32, Int64, Double and Decimal. Use a period as the decimal separator.
 
+### Forms
+
+Choose **+ Form** to create a named group of inputs. Give each field a key, an optional display label and a type. Dropdown choices are separated by commas. Use the sliders button in the block header to edit the form.
+
+Open [the example](examples/forms.shellVell) and change the port. Run this command to read it from PowerShell.
+
+```powershell
+$forms.deploy.port
+```
+
+Commands receive fresh values before each run, regardless of block order. Text and dropdowns produce strings, checkboxes produce booleans, and empty number fields produce `$null`. The notebook reserves `$forms` after the first form is used. Update command references manually after renaming a form or field.
+
+**Values are saved in plain text.** Keep passwords and tokens out of forms.
+
+![Deployment form with text, number, dropdown and checkbox fields](docs/screenshots/forms.png)
+
 ### Named source blocks
 
 Choose **+ Source**, select a language and edit the name after `$blocks.`. Names are case-insensitive, up to 64 characters, and use ASCII letters, digits and underscores. Start with a letter or underscore. Renaming a source requires updating references in commands manually.
@@ -178,15 +188,13 @@ $blocks.myScript | python -X utf8 -
 
 PowerShell runs in the current session. Python, JavaScript, Bash and SQL templates use locally installed Python 3, Node.js, Bash and SQLite CLI respectively. SQL uses an in-memory database. Source blocks themselves are skipped by **Run all** and chains. Commands referencing them run as usual. ShellVellum reserves `$blocks` for the source map once a notebook uses it. Treat source text as executable code when reviewing shared projects.
 
-![A named Python source block and its output from a separate PowerShell command in Tokyo Night](docs/screenshots/python-source.png)
-
 ## Working with blocks
 
 Use the **Text prompt** button on a PowerShell block to set a question. Before running that block, ShellVellum shows the question and a text field under its editor. This also works during **Run all** and **Run next**. Press Enter or click **Run** to pass the answer as a string in `$blockInput` in the current PowerShell session. Canceling the prompt stops the chain before executing the block. The notebook saves the question. An answer can appear in the saved output if a command prints it.
 
 - **Run one block** with the play button or **Shift+Enter**. Output appears below the command as it arrives.
 - **Run a chain** by enabling **Run next** on each block that should continue to the next nonempty command. Markdown and blank commands are skipped.
-- **Run all** executes every nonempty command in document order, including collapsed blocks. Both chains and full runs stop on the first reported error. A PowerShell warning or native stderr with a successful exit shows a yellow warning and allows the next block to run. PowerShell errors and a nonzero final `$LASTEXITCODE` take precedence.
+- **Run all** processes nonempty commands in document order, including collapsed blocks. By default, an error stops normal execution. A PowerShell warning or native stderr with a successful exit shows a yellow warning and allows the next block to run. PowerShell errors and a nonzero final `$LASTEXITCODE` take precedence.
 - **Stop** cancels the queue and terminates the PowerShell session and its child processes. The next run starts a fresh session.
 - **Organize blocks** by dragging the six-dot handle or using the arrow buttons. Hover between blocks to insert a command or Markdown block. Duplicating a block copies its source without its output or automatic continuation setting.
 - **Preview Markdown** with **Shift+Enter**. Double-click the preview to edit it again. The current renderer supports paragraphs and three heading levels.
@@ -200,11 +208,35 @@ Use the **Text prompt** button on a PowerShell block to set a question. Before r
 
 Editing a command clears its previous result and status.
 
+### Action buttons and command names
+
+Use **+ Actions** and **Add button** to link a button to a command block. Each button can ask for confirmation. It follows the target's **Run next** setting. **Run all** skips the Actions block itself.
+
+Use the pencil in a command header to give it a name. That name appears in the outline, results and action target picker. For an example, open **Disk Space Explorer**, click **Scan folder**, then click **Largest files**. Change the limit and click **Largest files** again to reuse the scan.
+
+### Run conditions
+
+Click the branching arrow next to **Text prompt** in a command header. Click the displayed condition to edit it again. Conditions apply to individual runs, **Run next** chains and **Run all**.
+
+| Mode | When the command runs |
+| --- | --- |
+| Default | No command has failed in this run. |
+| Always | Even after an error, for example to clean up. |
+| On success | The last executed command in this run succeeded, including warnings. |
+| On failure | The last executed command in this run failed. |
+| PowerShell expression | No earlier failure and the expression returns exactly one Boolean, for example `$forms.deploy.environment -eq 'Production'`. |
+
+A new run starts without a previous result. Both **On success** and **On failure** skip the first command if assigned to it. Skipped commands do not prompt for input, consume execution numbers or replace the previous outcome used for branching. A successful handler does not clear the overall failure. **Stop** and prompt cancellation discard the remaining queue, including **Always** blocks.
+
+Expressions run as real PowerShell code in a child scope before the input prompt. Review them like commands. They can read live variables, forms and named source blocks. An invalid expression fails the block.
+
+![Run conditions and the results of a simulated build failure](docs/screenshots/conditions.png)
+
 ## Projects and sessions
 
 Project files store block order, source text, captured output, execution numbers, results, and display settings as JSON. Opening a project restores the saved notebook without executing commands.
 
-New notebooks use the `.shellVell` extension by default. The contents are the same version 1 JSON used by existing `.shellvellum.json` and `.termnote.json` notebooks.
+New notebooks use the `.shellVell` extension by default. ShellVellum reads version 1 and 2 JSON. Notebooks with actions, run conditions or skipped results use version 2 so older builds cannot silently ignore conditions.
 
 Run [register-shellvell.bat](register-shellvell.bat) to open `.shellVell` files by double-clicking them in Explorer. See [file associations](docs/file-associations.md) for executable locations and command-line examples.
 

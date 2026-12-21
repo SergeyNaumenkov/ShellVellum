@@ -21,6 +21,11 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('.menu')) closeMenus()
 })
 window.addEventListener('keydown', (e) => {
+  if (actionDialog.open || conditionDialog.open || formDialog.open) {
+    if (e.key === 'F5' || (e.ctrlKey && ['Comma', 'KeyS', 'KeyN', 'KeyO', 'KeyR'].includes(e.code)))
+      e.preventDefault()
+    return
+  }
   if (e.ctrlKey && e.code === 'Comma') {
     e.preventDefault()
     if (!e.repeat) byId('openSettings').click()

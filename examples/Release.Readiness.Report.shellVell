@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "nextExecution": 1,
+  "active": -1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Release Readiness Report\n\nChoose a local Git repository and click Run all.\nThe report checks the current branch and working tree.\nIt does not stage, commit, tag, or push anything.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "form",
+      "name": "release",
+      "fields": [
+        {
+          "key": "path",
+          "label": "Repository folder",
+          "type": "text",
+          "value": ""
+        },
+        {
+          "key": "branch",
+          "label": "Expected branch",
+          "type": "text",
+          "value": "main"
+        },
+        {
+          "key": "clean",
+          "label": "Require a clean tree",
+          "type": "checkbox",
+          "value": false
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "type": "markdown",
+      "source": "# Check repository",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$releasePath = $forms.release.path\n\nif ([string]::IsNullOrWhiteSpace($releasePath)) {\n    throw 'Enter a repository folder.'\n}\n\n$branch = git -C $releasePath branch --show-current\nif ($LASTEXITCODE -ne 0) {\n    throw 'Could not read the Git repository.'\n}\n\n$changes = @(git -C $releasePath status --porcelain)\nif ($LASTEXITCODE -ne 0) {\n    throw 'Could not read the working tree.'\n}\n\n$issues = @()\n\nif ([string]::IsNullOrWhiteSpace($branch)) {\n    $issues += 'HEAD is detached.'\n} elseif ($branch -cne $forms.release.branch) {\n    $issues += \"Expected branch '$($forms.release.branch)', found '$branch'.\"\n}\n\nif ($forms.release.clean -and $changes.Count -gt 0) {\n    $issues += \"Working tree has $($changes.Count) pending entries.\"\n    $changes\n}\n\nif ($issues.Count -gt 0) {\n    throw ($issues -join \"`n\")\n}\n\n\"Branch: $branch\"\n'Local release checks passed.'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "# What fix\nShow when error",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "'Review the errors above, then run the checks again.'\n'Use Git Status to inspect changes before deciding what to commit.'",
+      "collapsed": false,
+      "runNext": false,
+      "condition": {
+        "mode": "failure"
+      },
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    },
+    {
+      "type": "markdown",
+      "source": "# What will be included in the release",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "git -C $forms.release.path log -5 --oneline",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null
+    }
+  ]
+}

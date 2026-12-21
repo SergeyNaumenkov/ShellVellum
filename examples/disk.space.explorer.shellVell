@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "nextExecution": 1,
+  "active": -1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Disk Space Explorer\n\nChoose a folder and click Run all to find the largest files.\nTurn on Folder breakdown to see which top-level folders use the most space.\nThis notebook does not modify files.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "form",
+      "name": "disk",
+      "fields": [
+        {
+          "key": "path",
+          "label": "Folder on scan",
+          "type": "text",
+          "value": "."
+        },
+        {
+          "key": "limit",
+          "label": "Largest files to show",
+          "type": "number",
+          "value": 10
+        },
+        {
+          "key": "breakdown",
+          "label": "Folder breakdown",
+          "type": "checkbox",
+          "value": true
+        }
+      ],
+      "collapsed": false
+    },
+    {
+      "type": "actions",
+      "buttons": [
+        {
+          "label": "Scan folder",
+          "target": "00000000000000000000000000000001",
+          "confirm": false
+        },
+        {
+          "label": "Largest files",
+          "target": "00000000000000000000000000000002",
+          "confirm": false
+        },
+        {
+          "label": "Folder breakdown",
+          "target": "00000000000000000000000000000003",
+          "confirm": false
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "$diskScan = $null\n$scanPath = $forms.disk.path\n\nif ([string]::IsNullOrWhiteSpace($scanPath)) {\n    throw 'Enter a folder path.'\n}\n\n$root = Get-Item -LiteralPath $scanPath -ErrorAction Stop\nif ($root -isnot [System.IO.DirectoryInfo]) {\n    throw 'Choose a directory.'\n}\n\n$scanErrors = @()\n$files = @(Get-ChildItem -LiteralPath $root.FullName -File -Recurse `\n    -ErrorAction SilentlyContinue -ErrorVariable +scanErrors)\n$totalBytes = ($files | Measure-Object -Property Length -Sum).Sum\n\n$diskScan = @{\n    Root = $root.FullName\n    Files = $files\n}\n\n\"Scanned: $($root.FullName)\"\n\"Files: $($files.Count)\"\n\"Total: {0:N1} MiB\" -f ($totalBytes / 1MB)\n\nif ($scanErrors.Count -gt 0) {\n    Write-Warning \"Scan incomplete. Encountered $($scanErrors.Count) errors.\"\n}",
+      "collapsed": true,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null,
+      "name": "Scan folder",
+      "id": "00000000000000000000000000000001"
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "if ($null -eq $diskScan) {\n    throw 'Run the scan block first.'\n}\n\n$limit = $forms.disk.limit\nif ($null -eq $limit -or $limit -lt 1 -or $limit -gt 100 -or\n    $limit -ne [Math]::Floor($limit)) {\n    throw 'Enter a whole number between 1 and 100.'\n}\n\n$diskScan.Files |\n    Sort-Object -Property Length -Descending |\n    Select-Object -First ([int]$limit) |\n    Format-Table @{Name = 'MiB'; Expression = { '{0:N1}' -f ($_.Length / 1MB) }},\n        FullName -AutoSize",
+      "collapsed": true,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null,
+      "name": "Largest files",
+      "id": "00000000000000000000000000000002"
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "if ($null -eq $diskScan) {\n    throw 'Run the scan block first.'\n}\n\n$prefix = $diskScan.Root.TrimEnd('\\') + '\\'\n\n$diskScan.Files |\n    Group-Object -Property {\n        $parts = $_.FullName.Substring($prefix.Length) -split '\\\\', 2\n        if ($parts.Count -eq 1) { '(root files)' } else { $parts[0] }\n    } |\n    ForEach-Object {\n        $bytes = ($_.Group | Measure-Object -Property Length -Sum).Sum\n        [pscustomobject]@{\n            Folder = $_.Name\n            Files  = $_.Count\n            MiB    = [Math]::Round($bytes / 1MB, 1)\n        }\n    } |\n    Sort-Object -Property MiB -Descending |\n    Format-Table -AutoSize",
+      "collapsed": true,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": null,
+      "output": null,
+      "name": "Folder breakdown",
+      "id": "00000000000000000000000000000003"
+    }
+  ]
+}

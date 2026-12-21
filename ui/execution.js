@@ -4,13 +4,16 @@ function renderExecution() {
   const button = byId('all')
   button.innerHTML = running || pendingInput ? t('stop') : icon('play') + t('runAll')
   button.title = pendingInput ? t('cancel') : running ? t('stopHint') : ''
-  const status = pendingInput ? t('waitingForInput')
+  const status = checkingCondition ? t('checking') : pendingInput ? t('waitingForInput')
     : running ? t('runningBlock', { number: running.dataset.execution }) : t(lastStatus)
   byId('status').textContent = 'PowerShell · ' + status
 }
 let running = null
 let pendingInput = null
 let queue = []
+let checkingCondition = false
+let previousOutcome = null
+let runFailed = false
 let buffer = ''
 let timer = null
 let startedAt = 0
@@ -46,7 +49,7 @@ function elapsedMs() {
 function flushOutput() {
   clearTimeout(timer)
   timer = null
-  if (!running || !buffer) return
+  if (!running || checkingCondition || !buffer) return
   const pre = running.querySelector('.output')
   const atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8
   pre.append(document.createTextNode(buffer))
@@ -57,6 +60,8 @@ function runCells(cells, followLinks = false) {
   if (busy || running || pendingInput || modal.open) return
   queue = cells.filter((el) => el.editor.getValue().trim())
   if (!queue.length) return
+  previousOutcome = null
+  runFailed = false
   if (followLinks) {
     let next = queue[0].nextElementSibling
     while (next && queue.at(-1).runNext) {
@@ -67,18 +72,39 @@ function runCells(cells, followLinks = false) {
   byId('all').classList.add('running')
 
   list
-    .querySelectorAll('.bar,.source,.preview,.actions,.grip,.insert')
+    .querySelectorAll('.bar,.source,.preview,.actions,.grip,.fold,.insert,.condition-summary')
     .forEach((node) => (node.inert = true))
-  for (const id of ['code', 'md', 'snippet', 'open', 'newProject']) byId(id).disabled = true
+  for (const id of ['code', 'md', 'snippet', 'addForm', 'addActions', 'open', 'newProject']) byId(id).disabled = true
   byId('variablesPane').inert = true
   nextCell()
 }
 function nextCell() {
-  const cell = queue.shift()
   running = null
+  while (queue.length) {
+    const cell = queue.shift()
+    if (!canRun(cell.condition, previousOutcome, runFailed)) {
+      markSkipped(cell)
+      continue
+    }
+    if (cell.condition?.mode === 'expression') {
+      running = cell
+      checkingCondition = true
+      cell.clearResult()
+      cell.querySelector('.time').textContent = t('checking')
+      renderExecution()
+      sendCommand({ code: '', condition: cell.condition.expression })
+      return
+    }
+    return prepareCell(cell)
+  }
+  endRun(runFailed ? 'error' : previousOutcome ?? 'skipped')
+}
+
+function prepareCell(cell) {
   if (cell.inputPrompt) showBlockInput(cell)
   else startCell(cell)
 }
+
 function showBlockInput(cell) {
   const form = byId('block-input-template').content.firstElementChild.cloneNode(true)
   const input = form.querySelector('input')
@@ -124,14 +150,43 @@ function startCell(cell, blockInput) {
   startedAt = performance.now()
   renderDuration(running, 0)
   clockTimer = setInterval(() => renderDuration(running, elapsedMs()), 100)
+  sendCommand({ code: cell.editor.getValue(), blockInput })
+}
+
+function sendCommand(request) {
   const snippets = Array.from(list.querySelectorAll('.snippet'), (cell) => ({
     name: cell.snippet.name,
     source: cell.editor.getValue(),
   }))
-  post('run\n' + JSON.stringify({ code: running.editor.getValue(), snippets, blockInput }))
+  const forms = Array.from(list.querySelectorAll('.form-block'), ({ formData }) => ({
+    name: formData.name,
+    fields: formData.fields.map(({ key, value }) => ({ key, value })),
+  }))
+  post('run\n' + JSON.stringify({ ...request, snippets, forms }))
 }
+function finishCondition(result) {
+  const cell = running
+  running = null
+  checkingCondition = false
+  clearTimeout(timer)
+  timer = null
+  const diagnostic = buffer
+  buffer = ''
+  cell.querySelector('.time').textContent = ''
+  if (result === 'ok') return prepareCell(cell)
+  if (result === 'skipped') {
+    markSkipped(cell)
+    return nextCell()
+  }
+  cell.showResult(diagnostic, counter++, result)
+  updateResult(cell)
+  refresh()
+  advance(result)
+}
+
 function finish(result) {
   if (!running) return
+  if (checkingCondition) return finishCondition(result)
   clearInterval(clockTimer)
   running.durationMs = elapsedMs()
   renderDuration(running, running.durationMs)
@@ -141,8 +196,18 @@ function finish(result) {
   running.dataset.result = result
   label.textContent = status
   updateResult(running)
-  if (queue.length && (result === 'ok' || result === 'warning')) return nextCell()
-  endRun(result)
+  advance(result)
+}
+
+function advance(result) {
+  if (result === 'stopped' || result === 'closed') return endRun(result)
+  previousOutcome = result
+  if (result === 'error') {
+    // Preserve untouched output in legacy notebooks that stop on the first failure.
+    if (!queue.some((cell) => cell.condition)) return endRun('error')
+    runFailed = true
+  }
+  nextCell()
 }
 function endRun(result) {
   clearBlockInput()
@@ -153,9 +218,9 @@ function endRun(result) {
   else requestVariables()
   queue = []
   list
-    .querySelectorAll('.bar,.source,.preview,.actions,.grip,.insert')
+    .querySelectorAll('.bar,.source,.preview,.actions,.grip,.fold,.insert,.condition-summary')
     .forEach((node) => (node.inert = false))
-  for (const id of ['code', 'md', 'snippet', 'open', 'newProject']) byId(id).disabled = false
+  for (const id of ['code', 'md', 'snippet', 'addForm', 'addActions', 'open', 'newProject']) byId(id).disabled = false
   byId('all').classList.remove('running')
   renderExecution()
 

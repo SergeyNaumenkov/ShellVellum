@@ -6,7 +6,7 @@ use winit::{
     platform::windows::{IconExtWindows, WindowAttributesExtWindows},
     window::{Icon, Window},
 };
-use wry::{PageLoadEvent, WebView, WebViewBuilder};
+use wry::{PageLoadEvent, WebView, WebViewBuilder, WebViewBuilderExtWindows};
 
 const DEFAULT_SIZE: LogicalSize<u32> = LogicalSize::new(1100, 760);
 const MIN_SIZE: LogicalSize<u32> = LogicalSize::new(500, 350);
@@ -54,7 +54,10 @@ fn document() -> String {
         include_str!("../ui/settings.js"),
         include_str!("../ui/editor.js"),
         include_str!("../ui/snippets.js"),
+        include_str!("../ui/conditions.js"),
         include_str!("../ui/cells.js"),
+        include_str!("../ui/forms.js"),
+        include_str!("../ui/actions.js"),
         include_str!("../ui/outline.js"),
         include_str!("../ui/results.js"),
         include_str!("../ui/variables.js"),
@@ -72,6 +75,9 @@ fn document() -> String {
         include_str!("../ui/results.css"),
         include_str!("../ui/variables.css"),
         include_str!("../ui/settings.css"),
+        include_str!("../ui/forms.css"),
+        include_str!("../ui/actions.css"),
+        include_str!("../ui/conditions.css"),
     );
     include_str!("../ui/index.html")
         .replace(
@@ -107,6 +113,7 @@ fn create_view(window: &Window, proxy: EventLoopProxy<Event>) -> wry::Result<Web
             }
         })
         .with_devtools(false)
+        .with_default_context_menus(false)
         .with_html(document())
         .with_navigation_handler(move |_| initial_load.replace(false));
 

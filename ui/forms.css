@@ -1,0 +1,124 @@
+#formDialog {
+  width: min(660px, 94vw);
+  max-height: 90vh;
+  padding: 20px;
+}
+#formDesigner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  gap: 14px;
+}
+#formTitle {
+  margin: 0;
+  font-size: 19px;
+}
+#formDesigner label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+#fieldRows {
+  max-height: 40vh;
+  overflow: auto;
+  padding: 4px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr auto;
+  align-items: end;
+  gap: 9px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.field-options {
+  grid-column: 1 / -1;
+}
+#formDesigner .field-row button {
+  padding: 8px;
+  color: var(--muted);
+}
+#formDesigner .field-row button:hover {
+  color: var(--error);
+}
+.form-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#formDesigner :is(input, select),
+.form-block .source :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--text);
+  padding: 7px 9px;
+  font: 13px 'Segoe UI', sans-serif;
+}
+#formDesigner #addField {
+  justify-self: start;
+}
+#formDesigner #addField,
+.form-block .bar .form-settings {
+  color: var(--accent);
+  background: var(--tint);
+}
+#formHint,
+#formError {
+  font-size: 13px;
+  color: var(--muted);
+}
+#formError {
+  color: var(--error);
+}
+#formError:empty {
+  display: none;
+}
+.form-block .bar {
+  flex-wrap: wrap;
+}
+.form-block .language {
+  color: var(--accent);
+  font: 600 14px Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.form-block .source {
+  padding: 0 18px 10px;
+}
+.form-block label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.form-block label code {
+  display: block;
+  color: var(--muted);
+  font: 12px/1.6 Consolas, monospace;
+  user-select: text;
+}
+.form-block .source input[type='checkbox'] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+@container (max-width: 500px) {
+  .form-block label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .add::before, .add::after, .insert::before, .insert::after {
+    display: none;
+  }
+  .add, .insert {
+    flex-wrap: wrap;
+  }
+}
