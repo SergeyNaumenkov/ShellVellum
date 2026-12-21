@@ -341,6 +341,25 @@ mod tests {
     }
 
     #[test]
+    fn block_input_is_a_literal_string() -> io::Result<()> {
+        let mut shell = Shell::start(None)?;
+        for answer in ["Привет \"мир\" $HOME", ""] {
+            let request = serde_json::json!({
+                "code": "'[' + $blockInput + ']'",
+                "blockInput": answer,
+                "snippets": []
+            });
+            let mut output = String::new();
+            assert_eq!(
+                shell.request(&request, |text| output.push_str(text))?,
+                Outcome::Success
+            );
+            assert_eq!(output.trim_end(), format!("[{answer}]"));
+        }
+        Ok(())
+    }
+
+    #[test]
     fn inspect_and_edit_session() -> io::Result<()> {
         let mut shell = Shell::start(None)?;
         assert_eq!(

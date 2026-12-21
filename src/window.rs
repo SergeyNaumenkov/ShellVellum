@@ -21,7 +21,7 @@ pub fn create(
     let attributes = Window::default_attributes()
         .with_taskbar_icon(icon.clone())
         .with_window_icon(icon)
-        .with_title("Termnote")
+        .with_title("ShellVellum")
         .with_decorations(false)
         .with_resizable(true)
         .with_min_inner_size(MIN_SIZE)

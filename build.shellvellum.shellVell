@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "nextExecution": 9,
+  "active": -1,
+  "blocks": [
+    {
+      "type": "markdown",
+      "source": "# Build ShellVellum from source\nChoose Run all to check the toolchain, verify the project and build the release executable.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "if (!(Test-Path -LiteralPath './Cargo.toml')) { throw 'Open build.shellvellum.json from the repository root.' }",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": 1,
+      "durationMs": 765,
+      "result": "ok",
+      "output": ""
+    },
+    {
+      "type": "markdown",
+      "source": "## Check the toolchain",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "foreach ($tool in 'rustc', 'cargo', 'git') {\n    & $tool --version\n    if ($LASTEXITCODE -ne 0) { throw \"Could not run $tool\" }\n}",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": 2,
+      "durationMs": 702,
+      "result": "ok",
+      "output": "rustc 1.100.1 (20ddd0171 2026-11-25)\r\ncargo 1.100.1 (3acc79c0c 2026-11-05)\r\ngit version 2.56.1.windows.2\r\n"
+    },
+    {
+      "type": "markdown",
+      "source": "## Check formatting",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo fmt --check 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": 3,
+      "durationMs": 643,
+      "result": "ok",
+      "output": ""
+    },
+    {
+      "type": "markdown",
+      "source": "## Run Clippy",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo clippy --locked --all-targets -- -D warnings 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": 4,
+      "durationMs": 16562,
+      "result": "ok",
+      "output": "   Compiling shellvellum v0.1.0 (D:\\Projects\\ShellVellum\\termnote)\r\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.20s\r\n"
+    },
+    {
+      "type": "markdown",
+      "source": "## Run tests",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo test --locked 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": 5,
+      "durationMs": 3092,
+      "result": "ok",
+      "output": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.79s\r\n     Running unittests src\\main.rs (target\\debug\\build\\shellvellum/0aeb63f0bc722e6a\\out\\shellvellum-0aeb63f0bc722e6a.exe)\r\n\r\nrunning 17 tests\r\ntest locale::tests::both_languages_have_every_translation ... ok\r\ntest project::tests::replace_session ... ok\r\ntest settings::tests::changes_are_validated_and_merged ... ok\r\ntest settings::tests::first_launch_creates_english_settings ... ok\r\ntest settings::tests::imports_termnote_settings_once ... ok\r\ntest settings::tests::malformed_json_is_backed_up_before_recovery ... ok\r\ntest settings::tests::migration_preserves_legacy_file_but_json_wins_afterwards ... ok\r\ntest themes::tests::partial_palette_inherits_light_colors ... ok\r\ntest themes::tests::reject_invalid_overrides ... ok\r\ntest window::tests::corner_keeps_opposite_edges_fixed_at_minimum_size ... ok\r\ntest settings::tests::unknown_fields_survive_language_changes ... ok\r\ntest runner::tests::stop_interrupts_running_cell ... ok\r\ntest runner::tests::block_input_is_a_literal_string ... ok\r\ntest runner::tests::source_blocks_are_data_and_refresh_on_each_run ... ok\r\ntest runner::tests::inspect_and_edit_session ... ok\r\ntest runner::tests::distinguish_native_stderr_from_failures ... ok\r\ntest runner::tests::notebook ... ok\r\n\r\ntest result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s\r\n\r\n"
+    },
+    {
+      "type": "markdown",
+      "source": "## Build the release executable\nThe default output is target/release/shellvellum.exe.",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "cmd.exe /d /c 'cargo build --release --locked 2>&1'",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": 6,
+      "durationMs": 92768,
+      "result": "ok",
+      "output": "   Compiling proc-macro2 v1.0.107\r\n   Compiling quote v1.0.47\r\n   Compiling unicode-ident v1.0.27\r\n   Compiling windows-link v0.2.1\r\n   Compiling thiserror v2.0.21\r\n   Compiling version_check v0.9.5\r\n   Compiling windows_x86_64_msvc v0.52.6\r\n   Compiling num-conv v0.2.2\r\n   Compiling windows-result v0.4.1\r\n   Compiling windows-strings v0.5.1\r\n   Compiling windows-threading v0.2.1\r\n   Compiling time-core v0.1.9\r\n   Compiling cookie v0.18.4\r\n   Compiling deranged v0.5.9\r\n   Compiling serde_core v1.0.230\r\n   Compiling time-macros v0.2.32\r\n   Compiling windows-targets v0.52.6\r\n   Compiling powerfmt v0.2.1\r\n   Compiling raw-window-handle v0.6.2\r\n   Compiling cfg_aliases v0.2.2\r\n   Compiling getrandom v0.4.4\r\n   Compiling itoa v1.0.19\r\n   Compiling zmij v1.0.23\r\n   Compiling winit v0.30.13\r\n   Compiling syn v2.0.119\r\n   Compiling syn v3.0.10\r\n   Compiling winresource v0.1.34\r\n   Compiling time v0.3.55\r\n   Compiling dpi v0.1.2\r\n   Compiling pin-project-lite v0.2.19\r\n   Compiling serde_json v1.0.157\r\n   Compiling wry v0.58.2\r\n   Compiling bytes v1.12.2\r\n   Compiling tracing-core v0.1.37\r\n   Compiling rfd v0.15.4\r\n   Compiling cfg-if v1.0.5\r\n   Compiling http v1.6.0\r\n   Compiling shellvellum v0.1.0 (D:\\Projects\\ShellVellum\\termnote)\r\n   Compiling thiserror-impl v2.0.21\r\n   Compiling tracing v0.1.45\r\n   Compiling windows-sys v0.59.0\r\n   Compiling windows-sys v0.52.0\r\n   Compiling windows-interface v0.59.3\r\n   Compiling windows-implement v0.60.2\r\n   Compiling webview2-com-macros v0.8.1\r\n   Compiling windows-core v0.62.2\r\n   Compiling webview2-com-sys v0.39.1\r\n   Compiling windows-sys v0.61.2\r\n   Compiling windows-version v0.1.7\r\n   Compiling dunce v1.0.5\r\n   Compiling once_cell v1.21.4\r\n   Compiling smol_str v0.2.2\r\n   Compiling unicode-segmentation v1.14.0\r\n   Compiling fastrand v2.5.0\r\n   Compiling cursor-icon v1.2.0\r\n   Compiling bitflags v2.13.2\r\n   Compiling memchr v2.8.4\r\n   Compiling log v0.4.35\r\n   Compiling windows-collections v0.3.2\r\n   Compiling windows-future v0.3.2\r\n   Compiling windows-numerics v0.3.1\r\n   Compiling tempfile v3.27.0\r\n   Compiling windows v0.62.2\r\n   Compiling webview2-com v0.39.1\r\n    Finished `release` profile [optimized] target(s) in 1m 32s\r\n"
+    },
+    {
+      "type": "markdown",
+      "source": "# Start builded programm",
+      "collapsed": false,
+      "editing": false
+    },
+    {
+      "type": "code",
+      "shell": "PowerShell",
+      "source": "start D:\\Projects\\ShellVellum\\termnote\\target\\release\\shellVellum.exe",
+      "collapsed": false,
+      "runNext": false,
+      "outputCollapsed": false,
+      "execution": 8,
+      "durationMs": 1749,
+      "result": "ok",
+      "output": ""
+    }
+  ]
+}

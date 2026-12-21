@@ -1,20 +1,20 @@
 use serde_json::{Value, json};
 use std::{fs, sync::LazyLock};
 
-const DARK: &str = include_str!("../ui/themes/termnote-dark.json");
+const DARK: &str = include_str!("../ui/themes/shellvellum-dark.json");
 
 // Keep the same catalog for the WebView and settings validation until restart.
 static CATALOG: LazyLock<Value> = LazyLock::new(|| {
     let mut themes = json!({});
     for (id, source) in [
-        ("termnote-dark", DARK),
+        ("shellvellum-dark", DARK),
         (
             "obsidian-black",
             include_str!("../ui/themes/obsidian-black.json"),
         ),
         (
-            "termnote-light",
-            include_str!("../ui/themes/termnote-light.json"),
+            "shellvellum-light",
+            include_str!("../ui/themes/shellvellum-light.json"),
         ),
         ("dracula", include_str!("../ui/themes/dracula.json")),
         ("nord", include_str!("../ui/themes/nord.json")),
@@ -22,9 +22,16 @@ static CATALOG: LazyLock<Value> = LazyLock::new(|| {
     ] {
         themes[id] = parse(source).expect("Invalid built-in theme");
     }
-    let Ok(files) = crate::settings::directory().and_then(|dir| fs::read_dir(dir.join("themes")))
-    else {
-        return themes;
+    if let Ok(dir) = crate::settings::directory() {
+        load_custom(&mut themes, &crate::settings::legacy_directory(&dir));
+        load_custom(&mut themes, &dir);
+    }
+    themes
+});
+
+fn load_custom(themes: &mut Value, dir: &std::path::Path) {
+    let Ok(files) = fs::read_dir(dir.join("themes")) else {
+        return;
     };
     for file in files.flatten().take(100) {
         let path = file.path();
@@ -42,8 +49,7 @@ static CATALOG: LazyLock<Value> = LazyLock::new(|| {
             themes[format!("user-{id}")] = theme;
         }
     }
-    themes
-});
+}
 
 // Only known color roles can become CSS properties. Partial palettes inherit the base.
 fn parse(source: &str) -> Option<Value> {
@@ -57,7 +63,7 @@ fn parse(source: &str) -> Option<Value> {
         Some(value) => value.as_str()?,
     };
     let base = match scheme {
-        "light" => include_str!("../ui/themes/termnote-light.json"),
+        "light" => include_str!("../ui/themes/shellvellum-light.json"),
         "dark" => DARK,
         _ => return None,
     };
@@ -92,11 +98,11 @@ mod tests {
         assert_eq!(theme["colors"]["accent"], "#123AbC");
         assert_eq!(
             theme["colors"]["text"],
-            CATALOG["termnote-light"]["colors"]["text"]
+            CATALOG["shellvellum-light"]["colors"]["text"]
         );
         for id in [
-            "termnote-dark",
-            "termnote-light",
+            "shellvellum-dark",
+            "shellvellum-light",
             "obsidian-black",
             "nord",
             "dracula",

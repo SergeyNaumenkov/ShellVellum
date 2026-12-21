@@ -10,7 +10,10 @@ mod window;
 
 use project::Project;
 use serde_json::json;
-use std::{io, path::Path};
+use std::{
+    io,
+    path::{Path, PathBuf},
+};
 use winit::{
     application::ApplicationHandler,
     event::WindowEvent,
@@ -25,6 +28,7 @@ enum Event {
 
 struct App {
     startup_error: Option<io::Error>,
+    startup_path: Option<PathBuf>,
     resize: Option<window::Resize>,
     runner: Option<runner::Runner>,
     generation: u64,
@@ -119,6 +123,16 @@ impl ApplicationHandler<Event> for App {
         let Some(w) = &self.window else { return };
         let (command, data) = message.split_once('\n').unwrap_or((&message, ""));
         match command {
+            "ready" => {
+                if let Some(path) = self.startup_path.take() {
+                    match self.project.open_path(&path) {
+                        Ok(project) => self.send("opened", json!(project)),
+                        Err(error) => {
+                            self.send("error", json!(format!("{}\n{error}", path.display())))
+                        }
+                    }
+                }
+            }
             "settings" => match settings::save_changes(data) {
                 Ok(language) => {
                     locale::apply(language);
@@ -195,6 +209,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let event_loop = EventLoop::<Event>::with_user_event().build()?;
     let mut app = App {
         startup_error: None,
+        startup_path: std::env::args_os().nth(1).map(PathBuf::from),
         resize: None,
         runner: None,
         generation: 0,
@@ -208,7 +223,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Release builds have no console and the WebView is unavailable.
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
-            .set_title("Termnote")
+            .set_title("ShellVellum")
             .set_description(error.to_string())
             .show();
         return Err(error.into());

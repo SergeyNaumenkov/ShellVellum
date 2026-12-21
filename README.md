@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="assets/logo.svg" width="92" height="92" alt="Termnote logo">
+  <img src="assets/logo.svg" width="92" height="92" alt="ShellVellum logo">
 </p>
-<h1 align="center">Termnote</h1>
+<h1 align="center">ShellVellum</h1>
 <p align="center">
   A Windows notebook for PowerShell and Markdown<br>
   <a href="https://github.com/SergeyNaumenkov/termnote/releases/latest">Download</a> ·
@@ -16,24 +16,24 @@ Write instructions in Markdown, run PowerShell commands one block at a time, and
 
 All command blocks in a project share one PowerShell session. Define a variable in one block, use it in another, and rerun either block as you work.
 
-![Termnote Dark showing a reading plan, two PowerShell commands and the live Variables sidebar](docs/screenshots/getting-started.png)
+![ShellVellum Dark showing a reading plan, two PowerShell commands and the live Variables sidebar](docs/screenshots/getting-started.png)
 
 ## Run from source
 
 You need Windows, Windows PowerShell (`powershell.exe`), the Microsoft Edge WebView2 Runtime, and a Rust toolchain that supports the 2024 edition. For the MSVC toolchain, install Visual Studio Build Tools with the **Desktop development with C++** workload.
 
-### Build Termnote with Termnote
+### Build ShellVellum with ShellVellum
 
 Download the Windows executable from [GitHub Releases](https://github.com/SergeyNaumenkov/termnote/releases/latest) and use it to build the current source code. The build notebook also needs Git, rustfmt and Clippy. If you use rustup, run `rustup component add rustfmt clippy` to install the two Rust tools.
 
 1. Clone this repository or download and extract its source ZIP.
-2. Launch the downloaded Termnote executable from outside the source tree.
-3. Press **Ctrl+O** and open [build.termnote.json](build.termnote.json) in the repository root, next to `Cargo.toml`.
-4. Review the commands and click **Run all**. Termnote checks the toolchain and formatting, runs Clippy and the tests, then builds the release executable. If a step fails, the notebook stops at that block.
+2. Launch the downloaded ShellVellum executable from outside the source tree.
+3. Press **Ctrl+O** and open [build.shellvellum.json](build.shellvellum.json) in the repository root, next to `Cargo.toml`.
+4. Review the commands and click **Run all**. ShellVellum checks the toolchain and formatting, runs Clippy and the tests, then builds the release executable. If a step fails, the notebook stops at that block.
 
-The new executable is `target\release\termnote.exe` by default. Close the notebook without saving to keep the checked-in copy free of local build logs.
+The new executable is `target\release\shellvellum.exe` by default. Close the notebook without saving to keep the checked-in copy free of local build logs.
 
-![Termnote building itself with Clippy, tests and a release build completed in the Obsidian Black theme](docs/screenshots/build.png)
+![ShellVellum building itself with Clippy, tests and a release build completed in the Obsidian Black theme](docs/screenshots/build.png)
 
 ### Build manually with Cargo
 
@@ -47,7 +47,7 @@ To build a release executable:
 
 ```powershell
 cargo build --release --locked
-.\target\release\termnote.exe
+.\target\release\shellvellum.exe
 ```
 
 Cargo embeds the interface and PowerShell runner in the executable. No Node.js installation or separate frontend build is required.
@@ -63,11 +63,11 @@ Open **File → Settings**, click the gear in the title bar, or press **Ctrl+,**
 
 ### Themes
 
-Choose Termnote Dark (default), Obsidian Black, Termnote Light, Dracula, Nord or Tokyo Night under **Settings → Appearance**. Select **A** to follow the theme's accent. A manual accent stays selected across themes.
+Choose ShellVellum Dark (default), Obsidian Black, ShellVellum Light, Dracula, Nord or Tokyo Night under **Settings → Appearance**. Select **A** to follow the theme's accent. A manual accent stays selected across themes.
 
-![Appearance settings with six theme previews and Termnote Light selected](docs/screenshots/themes.png)
+![Appearance settings with six theme previews and ShellVellum Light selected](docs/screenshots/themes.png)
 
-To add a theme, create `%APPDATA%\Termnote\themes\` and save a UTF-8 file such as `ocean.json` there. Restart Termnote to load it.
+To add a theme, create `%APPDATA%\ShellVellum\themes\` and save a UTF-8 file such as `ocean.json` there. Restart ShellVellum to load it.
 
 ```json
 {
@@ -81,13 +81,13 @@ To add a theme, create `%APPDATA%\Termnote\themes\` and save a UTF-8 file such a
 }
 ```
 
-Omitted colors inherit from [Termnote Dark](ui/themes/termnote-dark.json) or [Termnote Light](ui/themes/termnote-light.json) according to the scheme. Use the same keys and six-digit hex values. Invalid themes are skipped. Keep the filename stable because it identifies the saved selection.
+Omitted colors inherit from [ShellVellum Dark](ui/themes/shellvellum-dark.json) or [ShellVellum Light](ui/themes/shellvellum-light.json) according to the scheme. Use the same keys and six-digit hex values. Invalid themes are skipped. Keep the filename stable because it identifies the saved selection.
 
 ### Interface language
 
-Termnote starts in English on first launch. Choose **Language** in the title bar to switch between English and Russian, even while a command is running.
+ShellVellum starts in English on first launch. Choose **Language** in the title bar to switch between English and Russian, even while a command is running.
 
-Termnote stores user preferences in `%APPDATA%\Termnote\settings.json`, separately from project files. Switching languages leaves command output and the active PowerShell session unchanged.
+ShellVellum stores user preferences in `%APPDATA%\ShellVellum\settings.json`, separately from project files. Switching languages leaves command output and the active PowerShell session unchanged.
 
 ```json
 {
@@ -95,17 +95,19 @@ Termnote stores user preferences in `%APPDATA%\Termnote\settings.json`, separate
 }
 ```
 
-The supported values are `en` and `ru`. If you edit the file manually, restart Termnote to apply the change. When `settings.json` is missing, Termnote imports the previous language from `language.txt` if available. The old file stays in place for earlier versions of Termnote.
+The supported values are `en` and `ru`. If you edit the file manually, restart ShellVellum to apply the change. When `settings.json` is missing, ShellVellum can also import the previous language from `language.txt`.
 
-If the file contains malformed JSON or is not a JSON object, Termnote saves a copy as `settings-invalid-*.bak` in the same folder before restoring the defaults.
+On the first launch after upgrading from Termnote, ShellVellum imports preferences from `%APPDATA%\Termnote`. Themes in the old folder are still available. If both theme folders contain a file with the same name, ShellVellum uses the file from its own folder.
+
+If the file contains malformed JSON or is not a JSON object, ShellVellum saves a copy as `settings-invalid-*.bak` in the same folder before restoring the defaults.
 
 ## Example notebooks
 
 Open any example with **Ctrl+O**. The first two use built-in PowerShell commands. The Python example requires Python 3 on PATH. They do not modify any files.
 
-- [Getting started](examples/getting-started.termnote.json) — Calculate a reading goal across three blocks, then change one variable and rerun the calculation.
-- [Analyze a build log](examples/build-log.termnote.json) — Parse sample build events, count warnings and errors, and filter the report by severity.
-- [Named Python source](examples/python-source.termnote.json) — Edit a Python script and run it from a separate command block.
+- [Getting started](examples/getting-started.shellvellum.json) — Calculate a reading goal across three blocks, then change one variable and rerun the calculation.
+- [Analyze a build log](examples/build-log.shellvellum.json) — Parse sample build events, count warnings and errors, and filter the report by severity.
+- [Named Python source](examples/python-source.shellvellum.json) — Edit a Python script and run it from a separate command block.
 
 <details>
 <summary>Screenshot of the build log notebook</summary>
@@ -132,7 +134,7 @@ Press **Ctrl+N** to create a project, then use the **+** button for a command bl
    ```
 
 3. Change the address in the first block and run it again. Rerun the second block to check the new address. Editing a variable assignment only changes the notebook text until you execute it.
-4. Press **Ctrl+S** and save the project as `network-check.termnote.json`.
+4. Press **Ctrl+S** and save the project as `network-check.shellVell`.
 
 To run both steps with one click, enable **Run next** on the first block and press its play button. The down-arrow toggle sits next to the execution status.
 
@@ -174,11 +176,13 @@ The terminal icon in the source header inserts a separate command below it. Revi
 $blocks.myScript | python -X utf8 -
 ```
 
-PowerShell runs in the current session. Python, JavaScript, Bash and SQL templates use locally installed Python 3, Node.js, Bash and SQLite CLI respectively. SQL uses an in-memory database. Source blocks themselves are skipped by **Run all** and chains. Commands referencing them run as usual. Termnote reserves `$blocks` for the source map once a notebook uses it. Treat source text as executable code when reviewing shared projects.
+PowerShell runs in the current session. Python, JavaScript, Bash and SQL templates use locally installed Python 3, Node.js, Bash and SQLite CLI respectively. SQL uses an in-memory database. Source blocks themselves are skipped by **Run all** and chains. Commands referencing them run as usual. ShellVellum reserves `$blocks` for the source map once a notebook uses it. Treat source text as executable code when reviewing shared projects.
 
 ![A named Python source block and its output from a separate PowerShell command in Tokyo Night](docs/screenshots/python-source.png)
 
 ## Working with blocks
+
+Use the **Text prompt** button on a PowerShell block to set a question. Before running that block, ShellVellum shows the question and a text field under its editor. This also works during **Run all** and **Run next**. Press Enter or click **Run** to pass the answer as a string in `$blockInput` in the current PowerShell session. Canceling the prompt stops the chain before executing the block. The notebook saves the question. An answer can appear in the saved output if a command prints it.
 
 - **Run one block** with the play button or **Shift+Enter**. Output appears below the command as it arrives.
 - **Run a chain** by enabling **Run next** on each block that should continue to the next nonempty command. Markdown and blank commands are skipped.
@@ -200,7 +204,11 @@ Editing a command clears its previous result and status.
 
 Project files store block order, source text, captured output, execution numbers, results, and display settings as JSON. Opening a project restores the saved notebook without executing commands.
 
-PowerShell variables, functions, and working-directory changes live only in the running session. After reopening a project, rerun the setup blocks before commands that depend on them. A new session starts in the project file's directory if the project has a file path. Otherwise, it inherits Termnote's working directory.
+New notebooks use the `.shellVell` extension by default. The contents are the same version 1 JSON used by existing `.shellvellum.json` and `.termnote.json` notebooks.
+
+Run [register-shellvell.bat](register-shellvell.bat) to open `.shellVell` files by double-clicking them in Explorer. See [file associations](docs/file-associations.md) for executable locations and command-line examples.
+
+PowerShell variables, functions, and working-directory changes live only in the running session. After reopening a project, rerun the setup blocks before commands that depend on them. A new session starts in the project file's directory if the project has a file path. Otherwise, it inherits ShellVellum's working directory.
 
 > **Before sharing or running a project:** Review its commands and saved output. Commands run with your Windows account's permissions. The JSON file can contain secrets printed by a command or written directly into a block.
 
@@ -254,5 +262,5 @@ Rebuild after editing files under `ui/` so the executable picks up the changes.
 
 ## License
 
-Termnote is distributed under the [MIT License](LICENSE). The bundled CodeMirror editor retains its [own MIT license](ui/vendor/codemirror/LICENSE).
+ShellVellum is distributed under the [MIT License](LICENSE). The bundled CodeMirror editor retains its [own MIT license](ui/vendor/codemirror/LICENSE).
 

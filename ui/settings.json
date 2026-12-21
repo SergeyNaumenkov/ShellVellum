@@ -2,7 +2,7 @@
   "language": {"group":"general","default":"en","options":["en","ru"]},
   "showOutline": {"group":"general","default":true},
   "showResults": {"group":"general","default":true},
-  "theme": {"group":"appearance","default":"termnote-dark"},
+  "theme": {"group":"appearance","default":"shellvellum-dark"},
   "accent": {"group":"appearance","default":"auto","options":["auto","#70e1bc","#8bbdff","#c4a4ff","#ffae91","#f3d16b"]},
   "pageWidth": {"group":"appearance","default":860,"options":[720,860,1040,1280]},
   "compact": {"group":"appearance","default":false},

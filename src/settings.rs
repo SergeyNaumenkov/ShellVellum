@@ -52,7 +52,11 @@ fn apply_changes(dir: &Path, changes: Map<String, Value>) -> io::Result<&'static
 }
 pub(crate) fn directory() -> io::Result<PathBuf> {
     let root = env::var_os("APPDATA").ok_or_else(|| io::Error::other("APPDATA"))?;
-    Ok(PathBuf::from(root).join("Termnote"))
+    Ok(PathBuf::from(root).join("ShellVellum"))
+}
+
+pub(crate) fn legacy_directory(dir: &Path) -> PathBuf {
+    dir.with_file_name("Termnote")
 }
 
 pub fn load_language() -> &'static str {
@@ -96,23 +100,58 @@ impl Settings {
 }
 
 fn load(dir: &Path) -> io::Result<Settings> {
+    load_from(dir, Some(&legacy_directory(dir)))
+}
+
+fn read_preference(dir: &Path, legacy: Option<&Path>, name: &str) -> io::Result<Vec<u8>> {
+    match fs::read(dir.join(name)) {
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {
+            legacy.map_or(Err(err), |dir| fs::read(dir.join(name)))
+        }
+        result => result,
+    }
+}
+
+fn load_from(dir: &Path, legacy: Option<&Path>) -> io::Result<Settings> {
     let mut settings = Settings::default();
-    match fs::read(dir.join("settings.json")) {
+    let current = fs::read(dir.join("settings.json"));
+    let importing = current
+        .as_ref()
+        .is_err_and(|e| e.kind() == io::ErrorKind::NotFound)
+        && legacy.is_some();
+    let source = if let (true, Some(legacy)) = (importing, legacy) {
+        fs::read(legacy.join("settings.json"))
+    } else {
+        current
+    };
+    match source {
         Ok(bytes) => {
             // Accept UTF-8 files edited with Windows tools that add a BOM.
             let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
             match serde_json::from_slice::<Value>(json) {
                 Ok(Value::Object(values)) => {
                     settings = Settings { values };
-                    if matches!(
-                        settings.values.get("language").and_then(Value::as_str),
-                        Some("en" | "ru")
-                    ) {
+                    let theme = match settings.values.get("theme").and_then(Value::as_str) {
+                        Some("termnote-dark") => Some("shellvellum-dark"),
+                        Some("termnote-light") => Some("shellvellum-light"),
+                        _ => None,
+                    };
+                    if let Some(theme) = theme {
+                        settings.values.insert("theme".into(), Value::from(theme));
+                    }
+                    if !importing
+                        && theme.is_none()
+                        && matches!(
+                            settings.values.get("language").and_then(Value::as_str),
+                            Some("en" | "ru")
+                        )
+                    {
                         return Ok(settings);
                     }
                 }
                 _ => {
                     // Do not overwrite an unreadable document without a recoverable copy.
+                    fs::create_dir_all(dir)?;
                     let mut backup = tempfile::Builder::new()
                         .prefix("settings-invalid-")
                         .suffix(".bak")
@@ -125,8 +164,10 @@ fn load(dir: &Path) -> io::Result<Settings> {
         }
         Err(err) if err.kind() == io::ErrorKind::NotFound => {
             // Only consult the old preference when no JSON file exists.
-            match fs::read_to_string(dir.join("language.txt")) {
-                Ok(old) if old.trim() == "ru" => settings.set_language("ru"),
+            match read_preference(dir, legacy, "language.txt") {
+                Ok(old) if std::str::from_utf8(&old).is_ok_and(|s| s.trim() == "ru") => {
+                    settings.set_language("ru");
+                }
                 Err(err)
                     if !matches!(
                         err.kind(),
@@ -170,10 +211,29 @@ mod tests {
     #[test]
     fn first_launch_creates_english_settings() -> io::Result<()> {
         let temp = tempfile::tempdir()?;
-        let dir = temp.path().join("Termnote");
-        assert_eq!(load(&dir)?.language(), "en");
+        let dir = temp.path().join("ShellVellum");
+        assert_eq!(load_from(&dir, None)?.language(), "en");
         let file: Value = serde_json::from_slice(&fs::read(dir.join("settings.json"))?)?;
         assert_eq!(file["language"], "en");
+        Ok(())
+    }
+
+    #[test]
+    fn imports_termnote_settings_once() -> io::Result<()> {
+        let temp = tempfile::tempdir()?;
+        let dir = temp.path().join("ShellVellum");
+        let legacy = legacy_directory(&dir);
+        fs::create_dir(&legacy)?;
+        let original = r#"{"language":"ru","theme":"termnote-light","fontSize":18}"#;
+        fs::write(legacy.join("settings.json"), original)?;
+        let mut settings = load(&dir)?;
+        assert_eq!(settings.language(), "ru");
+        assert_eq!(settings.values["theme"], "shellvellum-light");
+        assert_eq!(settings.values["fontSize"], 18);
+        settings.set_language("en");
+        settings.save(&dir)?;
+        assert_eq!(load(&dir)?.language(), "en");
+        assert_eq!(fs::read_to_string(legacy.join("settings.json"))?, original);
         Ok(())
     }
 

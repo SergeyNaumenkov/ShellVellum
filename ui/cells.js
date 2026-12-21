@@ -72,6 +72,24 @@ function add(markdown, text = '', focus = true, editing = false, before = null, 
       updateDirty()
     }
     bar.querySelector('.duration').after(chain)
+    const prompt = document.createElement('button')
+    prompt.className = 'prompt'
+    prompt.innerHTML = icon('prompt')
+    prompt.dataset.label = prompt.dataset.title = 'inputSettings'
+    el.setInputPrompt = (text) => {
+      el.inputPrompt = text || undefined
+      prompt.setAttribute('aria-pressed', String(Boolean(text)))
+    }
+    el.setInputPrompt()
+    prompt.onclick = async () => {
+      const text = await askForText(
+        t('inputSettings'), t('inputSettingsHint'), t('applyInputSettings'), el.inputPrompt, 200,
+      )
+      if (text === null) return
+      el.setInputPrompt(text.trim())
+      updateDirty()
+    }
+    chain.after(prompt)
   }
   const actions = document.createElement('div')
   actions.className = 'row'

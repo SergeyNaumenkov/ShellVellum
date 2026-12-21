@@ -13,7 +13,7 @@
       "type": "snippet",
       "name": "myScript",
       "language": "Python",
-      "source": "import sys\n\nprint(\"Hello from Termnote!\")\nprint(sys.version)",
+      "source": "import sys\n\nprint(\"Hello from ShellVellum!\")\nprint(sys.version)",
       "collapsed": false
     },
     {

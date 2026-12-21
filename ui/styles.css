@@ -498,15 +498,33 @@ dialog p {
 }
 dialog form {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 22px;
+}
+#modalText,
+.block-input input {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+}
+#modalText {
+  flex: 0 0 100%;
+}
+#modal #ok {
+  order: 1;
 }
 dialog button {
   background: var(--hover);
   padding: 8px 15px;
 }
-dialog button.primary {
+dialog button.primary,
+.block-input button.primary {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -528,6 +546,30 @@ dialog button:hover {
 .output {
   max-height: var(--output-height, 340px);
   overflow: auto;
+}
+.block-input {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+}
+.block-input label {
+  overflow-wrap: anywhere;
+}
+.block-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.block-input input {
+  flex: 1 1 12em;
+}
+.block-input button {
+  background: var(--hover);
+  padding: 8px 12px;
 }
 #all.running {
   background: var(--error);
@@ -606,11 +648,13 @@ article .bar {
 .collapsed.editing .summary {
   padding: 10px 12px 10px 40px;
 }
-.bar button.chain {
+.bar button.chain,
+.bar button.prompt {
   border: 1px solid var(--line);
   font-size: 12px;
 }
-.bar button.chain[aria-pressed='true'] {
+.bar button.chain[aria-pressed='true'],
+.bar button.prompt[aria-pressed='true'] {
   color: var(--accent);
   border-color: var(--accent);
   background: var(--tint);

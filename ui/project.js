@@ -17,6 +17,7 @@ function snapshot() {
       source,
       collapsed,
       runNext: el.runNext,
+      inputPrompt: el.inputPrompt,
       outputCollapsed: el.outputCollapsed,
       execution: Number(el.dataset.execution) || null,
       durationMs: el.durationMs,
@@ -63,6 +64,9 @@ function parseSession(text) {
     if (b.outputCollapsed !== undefined && typeof b.outputCollapsed !== 'boolean')
       throw Error('outputCollapsed')
     if (b.runNext !== undefined && typeof b.runNext !== 'boolean') throw Error('runNext')
+    if (b.inputPrompt !== undefined &&
+        (typeof b.inputPrompt !== 'string' || b.inputPrompt.length > 200 ||
+          !b.inputPrompt.trim() || /[\r\n]/.test(b.inputPrompt))) throw Error('inputPrompt')
     if (b.result !== undefined && !['ok', 'warning', 'error', 'stopped', 'closed'].includes(b.result))
       throw Error('status')
     if (b.execution === null && b.output === null && b.result === undefined) continue
@@ -83,6 +87,7 @@ function restore(data) {
     const snippet = block.type === 'snippet' ? { name: block.name, language: block.language } : null
     const el = add(block.type === 'markdown', block.source, false, block.editing, null, snippet)
     if (block.collapsed) el.setCollapsed(true)
+    if (block.type === 'code') el.setInputPrompt(block.inputPrompt)
     if (block.type === 'code' && block.runNext) el.setRunNext(true)
     if (block.type === 'code' && block.execution !== null)
       el.showResult(block.output, block.execution, block.result, block.durationMs)

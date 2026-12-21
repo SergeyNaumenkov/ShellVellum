@@ -1,4 +1,12 @@
 {
+  "inputSettings": {"en":"Text prompt","ru":"Запрос текста"},
+  "inputSettingsHint": {
+    "en": "Enter the question to ask before this block runs. The answer is available as $blockInput. Leave the question empty to disable the prompt.",
+    "ru": "Введите вопрос, который появится перед запуском блока. Ответ доступен в $blockInput. Оставьте вопрос пустым, чтобы отключить запрос."
+  },
+  "applyInputSettings": {"en":"Apply","ru":"Применить"},
+  "waitingForInput": {"en":"Waiting for input","ru":"Ожидание ввода"},
+  "inputCanceled": {"en":"Input canceled","ru":"Ввод отменён"},
   "cancel": {
     "ru": "Отмена",
     "en": "Cancel"
@@ -245,8 +253,8 @@
     "en": "Could not open project"
   },
   "invalid": {
-    "ru": "Выберите корректный JSON-файл Termnote версии 1.",
-    "en": "Choose a valid Termnote version 1 JSON file."
+    "ru": "Выберите корректный JSON-файл ShellVellum версии 1.",
+    "en": "Choose a valid ShellVellum version 1 JSON file."
   },
   "stop": {
     "ru": "■ Остановить",
@@ -281,8 +289,8 @@
     "en": "Could not save language preference"
   },
   "extension": {
-    "ru": "Выберите файл с расширением .json",
-    "en": "Choose a file with the .json extension"
+    "ru": "Выберите файл с расширением .shellVell или .json",
+    "en": "Choose a file with the .shellVell or .json extension"
   },
   "startFailed": {
     "ru": "PowerShell не запустился",

@@ -5,6 +5,7 @@ window.receive = async (event, value) => {
   if (event === 'sessionLost') {
     resetVariables()
     if (running) finish('closed')
+    else if (pendingInput) endRun('closed')
     return
   }
   if (event === 'settingsSaved') return finishSettings(value)
@@ -50,3 +51,4 @@ window.receive = async (event, value) => {
 
 applyPreferences(preferences)
 renderLanguage()
+post('ready')

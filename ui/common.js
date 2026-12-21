@@ -27,6 +27,7 @@ const paths = {
   copy: 'M9 9h12v12H9z M15 6V3H3v12h3',
   trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   edit: 'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
+  prompt: 'M3 5h18v14H3z M7 12h5m4-3v6',
   check: 'M4 12l5 5L20 6',
 }
 function icon(name) {
@@ -36,13 +37,38 @@ document
   .querySelectorAll('[data-icon]')
   .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)))
 const modal = byId('modal')
+const modalText = byId('modalText')
 function showDialog(title, message, discard = false) {
   if (modal.open) return Promise.resolve(false)
+  modalText.hidden = true
   byId('modalTitle').textContent = title
   byId('message').textContent = message
   byId('cancel').hidden = !discard
   byId('ok').textContent = discard ? t('discard') : t('gotIt')
   byId('ok').className = discard ? 'danger' : 'primary'
+  const result = openDialog()
+  if (discard) byId('cancel').focus()
+  return result
+}
+async function askForText(title, message, confirm, value = '', maxLength = null) {
+  if (modal.open) return null
+  byId('modalTitle').textContent = title
+  byId('message').textContent = message
+  byId('cancel').hidden = false
+  byId('ok').textContent = confirm
+  byId('ok').className = 'primary'
+  modalText.hidden = false
+  modalText.value = value
+  if (maxLength === null) modalText.removeAttribute('maxlength')
+  else modalText.maxLength = maxLength
+  const result = openDialog()
+  modalText.focus()
+  const answer = (await result) ? modalText.value : null
+  modalText.value = ''
+  modalText.hidden = true
+  return answer
+}
+function openDialog() {
   modal.returnValue = 'cancel'
   modal.showModal()
   return new Promise((resolve) => {
