@@ -1,6 +1,6 @@
 # Return only bounded data previews. Never serialize the original PowerShell
 # objects: that could evaluate script properties or expose credential contents.
-function Get-TermnotePreview($Value) {
+function Get-ShellVellumPreview($Value) {
     if ($null -eq $Value) { return '$null' }
     $kind = $Value.GetType()
     if ($Value -is [array]) { return "[$($Value.Length)]" }
@@ -13,7 +13,7 @@ function Get-TermnotePreview($Value) {
     return '<' + $kind.Name + '>'
 }
 
-function Invoke-TermnoteVariables($Change) {
+function Invoke-ShellVellumVariables($Change) {
     $ErrorActionPreference = 'Stop'
     $items = @()
     $updated = $null -eq $Change
@@ -21,8 +21,8 @@ function Invoke-TermnoteVariables($Change) {
     # Commands are dot-sourced one scope above this helper.
     foreach ($entry in (Get-Variable -Scope 1)) {
         $name = $entry.Name
-        if ($tnInitialNames -contains $name -or $name -in @(
-            'tnSnippet','tnInitialNames','tnLine','tnFailed','tnWarning','tnSource','tnBlock','LASTEXITCODE',
+        if ($svInitialNames -contains $name -or $name -in @(
+            'svSnippet','svInitialNames','svLine','svFailed','svWarning','svSource','svBlock','LASTEXITCODE',
             'args','input','this','PSItem','_','Matches','foreach','switch','StackTrace'
         )) { continue }
         if ($items.Count -ge 100) { break }
@@ -49,18 +49,18 @@ function Invoke-TermnoteVariables($Change) {
                     elseif ($value.Length -gt 0 -and $value.Rank -eq 1) { 0..([Math]::Min(20,$value.Length)-1) }
             foreach ($key in $keys) {
                 if ($budget -le 0) { break }
-                $children += @{name=(Get-TermnotePreview $key); value=(Get-TermnotePreview $value[$key])}
+                $children += @{name=(Get-ShellVellumPreview $key); value=(Get-ShellVellumPreview $value[$key])}
                 $budget--
             }
         } elseif ($value -is [PSCustomObject]) {
             foreach ($prop in $value.PSObject.Properties) {
                 if ($children.Count -ge 20 -or $budget -le 0) { break }
                 if ($prop.MemberType -ne 'NoteProperty') { continue }
-                $children += @{name=(Get-TermnotePreview $prop.Name); value=(Get-TermnotePreview $prop.Value)}
+                $children += @{name=(Get-ShellVellumPreview $prop.Name); value=(Get-ShellVellumPreview $prop.Value)}
                 $budget--
             }
         }
-        $items += @{name=$name; type=$kind; value=(Get-TermnotePreview $value); editable=$editable; children=$children}
+        $items += @{name=$name; type=$kind; value=(Get-ShellVellumPreview $value); editable=$editable; children=$children}
     }
     if (!$updated) { throw 'Variable unavailable' }
     [Console]::WriteLine((ConvertTo-Json -InputObject $items -Depth 5 -Compress))

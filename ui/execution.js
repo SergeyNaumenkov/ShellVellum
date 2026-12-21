@@ -2,12 +2,14 @@
 let lastStatus = 'ready'
 function renderExecution() {
   const button = byId('all')
-  button.innerHTML = running ? t('stop') : icon('play') + t('runAll')
-  button.title = running ? t('stopHint') : ''
-  const status = running ? t('runningBlock', { number: running.dataset.execution }) : t(lastStatus)
+  button.innerHTML = running || pendingInput ? t('stop') : icon('play') + t('runAll')
+  button.title = pendingInput ? t('cancel') : running ? t('stopHint') : ''
+  const status = pendingInput ? t('waitingForInput')
+    : running ? t('runningBlock', { number: running.dataset.execution }) : t(lastStatus)
   byId('status').textContent = 'PowerShell · ' + status
 }
 let running = null
+let pendingInput = null
 let queue = []
 let buffer = ''
 let timer = null
@@ -52,7 +54,7 @@ function flushOutput() {
   if (preferences.autoScroll && atEnd) pre.scrollTop = pre.scrollHeight
 }
 function runCells(cells, followLinks = false) {
-  if (busy || running || modal.open) return
+  if (busy || running || pendingInput || modal.open) return
   queue = cells.filter((el) => el.editor.getValue().trim())
   if (!queue.length) return
   if (followLinks) {
@@ -68,11 +70,53 @@ function runCells(cells, followLinks = false) {
     .querySelectorAll('.bar,.source,.preview,.actions,.grip,.insert')
     .forEach((node) => (node.inert = true))
   for (const id of ['code', 'md', 'snippet', 'open', 'newProject']) byId(id).disabled = true
+  byId('variablesPane').inert = true
   nextCell()
 }
 function nextCell() {
-  running = queue.shift()
-  byId('variablesPane').inert = true
+  const cell = queue.shift()
+  running = null
+  if (cell.inputPrompt) showBlockInput(cell)
+  else startCell(cell)
+}
+function showBlockInput(cell) {
+  const form = byId('block-input-template').content.firstElementChild.cloneNode(true)
+  const input = form.querySelector('input')
+  form.querySelector('label').textContent = cell.inputPrompt
+  translate(form)
+  form.onsubmit = (event) => {
+    event.preventDefault()
+    if (pendingInput !== form) return
+    const answer = input.value
+    clearBlockInput()
+    startCell(cell, answer)
+  }
+  form.querySelector('.cancel-input').onclick = cancelBlockInput
+  form.onkeydown = (event) => {
+    if (event.key === 'Escape' && !event.isComposing) {
+      event.preventDefault()
+      event.stopPropagation()
+      cancelBlockInput()
+    }
+  }
+  pendingInput = form
+  cell.querySelector('.source').after(form)
+  activate(cell)
+  renderExecution()
+  form.scrollIntoView({ block: 'nearest' })
+  input.focus({ preventScroll: true })
+}
+function clearBlockInput() {
+  pendingInput?.remove()
+  pendingInput = null
+}
+function cancelBlockInput() {
+  const run = pendingInput?.closest('.code')?.querySelector('.run')
+  endRun('inputCanceled')
+  run?.focus({ preventScroll: true })
+}
+function startCell(cell, blockInput) {
+  running = cell
   running.showResult('', counter++, 'running')
   updateResult(running)
   renderExecution()
@@ -84,7 +128,7 @@ function nextCell() {
     name: cell.snippet.name,
     source: cell.editor.getValue(),
   }))
-  post('run\n' + JSON.stringify({ code: running.editor.getValue(), snippets }))
+  post('run\n' + JSON.stringify({ code: running.editor.getValue(), snippets, blockInput }))
 }
 function finish(result) {
   if (!running) return
@@ -93,12 +137,16 @@ function finish(result) {
   renderDuration(running, running.durationMs)
   flushOutput()
   const label = running.querySelector('.time')
-  lastStatus = result
   const status = t(result)
   running.dataset.result = result
   label.textContent = status
   updateResult(running)
   if (queue.length && (result === 'ok' || result === 'warning')) return nextCell()
+  endRun(result)
+}
+function endRun(result) {
+  clearBlockInput()
+  lastStatus = result
   running = null
   byId('variablesPane').inert = false
   if (result === 'stopped' || result === 'closed') resetVariables()
@@ -118,6 +166,7 @@ function stopShell() {
   finish('stopped')
 }
 document.querySelector('#all').onclick = () => {
+  if (pendingInput) return cancelBlockInput()
   if (running) return stopShell()
   runCells([...list.querySelectorAll('.code')])
 }

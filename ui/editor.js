@@ -4,7 +4,7 @@ function createEditor(cell, markdown, text, execute) {
   const editor = CodeMirror(cell.querySelector('.source'), {
     value: text,
     mode: markdown ? null : 'powershell',
-    theme: 'termnote',
+    theme: 'shellvellum',
     ...editorOptions(markdown),
     screenReaderLabel: markdown ? 'Markdown' : t('shellLabel'),
     extraKeys: {
@@ -34,7 +34,7 @@ function setupBlockTools(cell, markdown) {
   cell.querySelector('.insert-snippet').onclick = () => addSnippet(cell)
   cell.querySelector('.insert-md').onclick = () => insert(true)
   cell.duplicate = () => {
-    // Copy only the source. Keep the output and run chain with the original block.
+    // Keep the output and run chain with the original block.
     const copy = add(
       markdown,
       cell.editor.getValue(),
@@ -43,6 +43,7 @@ function setupBlockTools(cell, markdown) {
       cell.nextElementSibling,
       cell.snippet ? { language: cell.snippet.language, name: nextSnippetName() } : null,
     )
+    copy.setInputPrompt?.(cell.inputPrompt)
     activate(copy)
     copy.scrollIntoView({ block: 'nearest' })
   }

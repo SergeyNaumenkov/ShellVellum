@@ -2,15 +2,16 @@
 <html lang="en" data-app>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Termnote</title>
+<title>ShellVellum</title>
 <style>/* styles */</style>
 <body class="home">
 <template id="brand"><!-- logo --></template>
 <dialog id="modal" aria-labelledby="modalTitle" aria-describedby="message">
    <h2 id="modalTitle"></h2><p id="message"></p>
    <form method="dialog">
-      <button value="cancel" id="cancel"><span data-i18n="cancel"></span></button>
+      <input id="modalText" type="text" aria-labelledby="message" autocomplete="off" hidden>
       <button value="ok" id="ok"></button>
+      <button value="cancel" id="cancel"><span data-i18n="cancel"></span></button>
    </form>
 </dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
@@ -39,7 +40,7 @@
 <script type="application/json" id="initialSettings">/* preferences */</script>
 <div id="welcome">
    <section>
-      <h1><img class="logo" alt="">Termnote</h1>
+      <h1><img class="logo" alt="">ShellVellum</h1>
       <button data-icon="plus" data-do="newProject"><span data-i18n="create"></span> <kbd>Ctrl+N</kbd></button>
       <button data-icon="open" data-do="open"><span data-i18n="openProject"></span> <kbd>Ctrl+O</kbd></button>
    </section>
@@ -81,7 +82,7 @@
 </nav>
 <header>
    <button id="toggleOutline" data-icon="sidebar" data-title="toggleOutline" data-label="toggleOutline" aria-controls="outline"></button>
-   <img class="logo" alt=""><strong>Termnote</strong>
+   <img class="logo" alt=""><strong>ShellVellum</strong>
    <span class="path row" data-icon="file"><span id="filename"></span></span>
    <span hidden id="dirty" data-title="dirty"></span>
    <span class="spacer"></span>
@@ -140,6 +141,16 @@
     <button class="grip" data-title="drag" data-label="drag">⠿</button>
     <button class="toggle-output" hidden></button>    <div class="preview" hidden></div>
   </article>
+</template>
+<template id="block-input-template">
+  <form class="block-input">
+    <label for="block-input-value"></label>
+    <div class="block-input-row">
+      <input id="block-input-value" type="text" autocomplete="off">
+      <button type="submit" class="primary" data-i18n="run"></button>
+      <button type="button" class="cancel-input" data-i18n="cancel"></button>
+    </div>
+  </form>
 </template>
 <script type="text/plain" id="licenses">/* licenses */</script>
 <script type="application/json" id="translations">/* messages */</script>

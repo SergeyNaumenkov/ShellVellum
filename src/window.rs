@@ -6,7 +6,7 @@ use winit::{
     platform::windows::{IconExtWindows, WindowAttributesExtWindows},
     window::{Icon, Window},
 };
-use wry::{WebView, WebViewBuilder};
+use wry::{PageLoadEvent, WebView, WebViewBuilder};
 
 const DEFAULT_SIZE: LogicalSize<u32> = LogicalSize::new(1100, 760);
 const MIN_SIZE: LogicalSize<u32> = LogicalSize::new(500, 350);
@@ -21,7 +21,7 @@ pub fn create(
     let attributes = Window::default_attributes()
         .with_taskbar_icon(icon.clone())
         .with_window_icon(icon)
-        .with_title("Termnote")
+        .with_title("ShellVellum")
         .with_decorations(false)
         .with_resizable(true)
         .with_min_inner_size(MIN_SIZE)
@@ -99,7 +99,13 @@ fn create_view(window: &Window, proxy: EventLoopProxy<Event>) -> wry::Result<Web
     // WebView2 assigns the embedded HTML a generated URL. Allow only the initial
     // navigation to keep external pages from accessing PowerShell through IPC.
     let initial_load = Cell::new(true);
+    let load_proxy = proxy.clone();
     let builder = WebViewBuilder::new()
+        .with_on_page_load_handler(move |event, _| {
+            if matches!(event, PageLoadEvent::Finished) {
+                let _ = load_proxy.send_event(Event::PageLoaded);
+            }
+        })
         .with_devtools(false)
         .with_html(document())
         .with_navigation_handler(move |_| initial_load.replace(false));

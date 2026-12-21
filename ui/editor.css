@@ -2,7 +2,7 @@
 .source {
   padding: 0 12px 12px 4px;
 }
-.cm-s-termnote.CodeMirror {
+.cm-s-shellvellum.CodeMirror {
   height: auto;
   background: transparent;
   color: var(--text);
@@ -10,47 +10,47 @@
     var(--editor-size, 14px) / 1.64 var(--editor-font, Consolas),
     monospace;
 }
-.cm-s-termnote .CodeMirror-gutters {
+.cm-s-shellvellum .CodeMirror-gutters {
   background: var(--raised);
   border: 0;
 }
-.cm-s-termnote .CodeMirror-linenumber {
+.cm-s-shellvellum .CodeMirror-linenumber {
   color: var(--muted);
   min-width: 24px;
   padding-right: 12px;
 }
-.cm-s-termnote .CodeMirror-cursor {
+.cm-s-shellvellum .CodeMirror-cursor {
   border-left: 2px solid var(--accent);
 }
-.cm-s-termnote .CodeMirror-selected {
+.cm-s-shellvellum .CodeMirror-selected {
   background: var(--selection);
 }
-.cm-s-termnote .cm-keyword {
+.cm-s-shellvellum .cm-keyword {
   color: var(--purple);
 }
-.cm-s-termnote .cm-builtin,
-.cm-s-termnote .cm-def {
+.cm-s-shellvellum .cm-builtin,
+.cm-s-shellvellum .cm-def {
   color: var(--cyan);
 }
-.cm-s-termnote .cm-variable-2,
-.cm-s-termnote .cm-variable {
+.cm-s-shellvellum .cm-variable-2,
+.cm-s-shellvellum .cm-variable {
   color: var(--blue);
 }
-.cm-s-termnote .cm-string {
+.cm-s-shellvellum .cm-string {
   color: var(--green);
 }
-.cm-s-termnote .cm-number,
-.cm-s-termnote .cm-atom {
+.cm-s-shellvellum .cm-number,
+.cm-s-shellvellum .cm-atom {
   color: var(--orange);
 }
-.cm-s-termnote .cm-comment {
+.cm-s-shellvellum .cm-comment {
   color: var(--muted);
   font-style: italic;
 }
-.cm-s-termnote .cm-operator {
+.cm-s-shellvellum .cm-operator {
   color: var(--pink);
 }
-.cm-s-termnote .cm-punctuation {
+.cm-s-shellvellum .cm-punctuation {
   color: var(--blue);
 }
 

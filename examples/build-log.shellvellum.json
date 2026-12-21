@@ -5,7 +5,7 @@
   "blocks": [
     {
       "type": "markdown",
-      "source": "# Analyze a build log\nRun the first command block. Run next is enabled on the first two blocks, so Termnote will parse the log, summarize the build, and list the errors in order.",
+      "source": "# Analyze a build log\nRun the first command block. Run next is enabled on the first two blocks, so ShellVellum will parse the log, summarize the build, and list the errors in order.",
       "collapsed": false,
       "editing": false
     },
